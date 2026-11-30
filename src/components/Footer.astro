@@ -1,0 +1,58 @@
+---
+import { profile } from '../data/profile';
+import { en } from '../i18n/en';
+import { withBase } from '../lib/paths';
+
+const updated = new Intl.DateTimeFormat('en-GB', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+}).format(new Date());
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <p class="footer-brand">{profile.name}</p>
+        <p class="footer-note">{en.footer.tagline}</p>
+        <p class="footer-note">{profile.location}</p>
+      </div>
+
+      <div class="footer-col">
+        <h2>{en.footer.contact}</h2>
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a href={profile.links.github} rel="me noopener" target="_blank">
+          GitHub
+        </a>
+        <a href={profile.links.linkedin} rel="me noopener" target="_blank">
+          LinkedIn
+        </a>
+        <a href={profile.links.telegram} rel="me noopener" target="_blank">
+          Telegram
+        </a>
+      </div>
+
+      <div class="footer-col">
+        <h2>{en.footer.site}</h2>
+        <a href={withBase('/work/')}>{en.nav.work}</a>
+        <a href={withBase('/research/')}>{en.nav.research}</a>
+        <a href={withBase('/cv/')}>{en.nav.cv}</a>
+        <a href="https://github.com/bat801/bat801" rel="noopener" target="_blank">
+          {en.footer.source}
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>
+        © {year} {profile.name}. {en.footer.rights}
+      </span>
+      <span>
+        {en.footer.updated}: {updated}
+      </span>
+    </div>
+  </div>
+</footer>

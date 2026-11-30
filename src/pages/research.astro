@@ -1,0 +1,198 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import PublicationItem from '../components/PublicationItem.astro';
+import CredentialCard from '../components/CredentialCard.astro';
+import { en } from '../i18n/en';
+import { pageTitle } from '../lib/meta';
+import { researchAreas } from '../data/skills';
+import { profile } from '../data/profile';
+import { formatDateRange } from '../lib/dates';
+
+const publications = (await getCollection('publications')).sort((a, b) => {
+  if (b.data.year !== a.data.year) return b.data.year - a.data.year;
+  return a.data.title.localeCompare(b.data.title);
+});
+
+const events = (await getCollection('events')).sort((a, b) =>
+  b.data.start.localeCompare(a.data.start),
+);
+const credentials = await getCollection('credentials');
+const software = credentials.find((credential) => credential.id === 'certificate-software');
+
+const years = Array.from(new Set(publications.map((publication) => publication.data.year))).sort(
+  (a, b) => b - a,
+);
+---
+
+<BaseLayout title={pageTitle(en.research.title)} description={en.research.intro}>
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">{en.eyebrows.rnd}</p>
+      <h1>{en.research.title}</h1>
+      <p>{en.research.intro}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container prose">
+      <SectionHeading index="01" title={en.research.statement} />
+      {en.research.statementText.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="areas">
+    <div class="container">
+      <SectionHeading index="02" title={en.research.areas} />
+      <ul class="chip-list">
+        {researchAreas.map((area) => (
+          <li>
+            <span class="chip">{area}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="publications">
+    <div class="container">
+      <SectionHeading
+        index="03"
+        title={en.research.publications}
+        intro={en.research.publicationsIntro}
+      />
+
+      <div class="work-filters" role="group" aria-label={en.a11y.filterPublications}>
+        <button class="filter-btn" type="button" data-pub-kind="all" aria-pressed="true">
+          {en.research.all}
+        </button>
+        <button class="filter-btn" type="button" data-pub-kind="journal" aria-pressed="false">
+          {en.research.journal}
+        </button>
+        <button class="filter-btn" type="button" data-pub-kind="conference" aria-pressed="false">
+          {en.research.conference}
+        </button>
+        <span class="filter-divider" aria-hidden="true"></span>
+        <button class="filter-btn" type="button" data-pub-year="all" aria-pressed="true">
+          {en.research.allYears}
+        </button>
+        {years.map((year) => (
+          <button class="filter-btn" type="button" data-pub-year={year} aria-pressed="false">
+            {year}
+          </button>
+        ))}
+      </div>
+
+      <div class="pub-list" data-pub-list>
+        {publications.map((publication) => (
+          <div class="pub-item" data-kind={publication.data.kind} data-year={publication.data.year}>
+            <PublicationItem publication={publication} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading index="04" title={en.research.software} />
+      <p class="lede">{en.research.softwareText}</p>
+      {software && (
+        <div class="credential-grid">
+          <CredentialCard credential={software} />
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading index="05" title={en.research.events} intro={en.research.eventsIntro} />
+      <ul class="timeline">
+        {events.map((event) => (
+          <li>
+            <div class="timeline-date">
+              {formatDateRange(event.data.start, event.data.end)} · {event.data.city},{' '}
+              {event.data.country}
+            </div>
+            <h3>{event.data.name}</h3>
+            <p>
+              {event.data.kind} · {event.data.role}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading index="06" title={en.research.links} intro={en.research.linksIntro} />
+      <ul class="link-list">
+        <li>
+          <span>{en.research.github}</span>
+          <a href={profile.links.github} rel="me noopener" target="_blank">
+            github.com/bat801
+          </a>
+        </li>
+        <li>
+          <span>{en.research.linkedin}</span>
+          <a href={profile.links.linkedin} rel="me noopener" target="_blank">
+            linkedin.com/in/батыр-нуриев-5ba552438
+          </a>
+        </li>
+        <li>
+          <span>{en.research.elibrary}</span>
+          <a href="https://elibrary.ru/item.asp?id=75198538" rel="noopener" target="_blank">
+            {en.research.records}
+          </a>
+        </li>
+        <li>
+          <span>{en.research.contact}</span>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const items = Array.from(document.querySelectorAll('.pub-item'));
+    const kindButtons = Array.from(document.querySelectorAll('[data-pub-kind]'));
+    const yearButtons = Array.from(document.querySelectorAll('[data-pub-year]'));
+    if (!items.length) return;
+
+    let kind = 'all';
+    let year = 'all';
+
+    function apply() {
+      for (const item of items) {
+        const kindOk = kind === 'all' || item.dataset.kind === kind;
+        const yearOk = year === 'all' || item.dataset.year === year;
+        item.hidden = !(kindOk && yearOk);
+      }
+    }
+
+    for (const button of kindButtons) {
+      button.addEventListener('click', () => {
+        kind = button.dataset.pubKind;
+        for (const other of kindButtons)
+          other.setAttribute('aria-pressed', String(other === button));
+        apply();
+      });
+    }
+
+    for (const button of yearButtons) {
+      button.addEventListener('click', () => {
+        year = button.dataset.pubYear;
+        for (const other of yearButtons)
+          other.setAttribute('aria-pressed', String(other === button));
+        apply();
+      });
+    }
+  })();
+</script>

@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Tag from './Tag.astro';
+import ArtifactRow from './ArtifactRow.astro';
+import { en } from '../i18n/en';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index?: number;
+}
+
+const { project, index } = Astro.props;
+const { data } = project;
+
+const statusLabel = en.status[data.status];
+---
+
+<article class="project-card">
+  <div class="project-card-top">
+    <span class="project-index">{index ? String(index).padStart(2, '0') : '—'}</span>
+    <span class="project-status">{statusLabel}</span>
+  </div>
+  <h3>
+    <a class="project-card-link" href={withBase(`/work/${project.id}/`)}>
+      {data.title}
+    </a>
+  </h3>
+  <p class="project-tagline">{data.tagline}</p>
+  <div class="project-tags">
+    {data.domains.map((domain) => (
+      <Tag label={domain} />
+    ))}
+  </div>
+  <ArtifactRow links={data.links} />
+</article>

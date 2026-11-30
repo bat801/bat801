@@ -1,0 +1,90 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { en } from '../i18n/en';
+import { buildCitations } from '../lib/citations';
+
+interface Props {
+  publication: CollectionEntry<'publications'>;
+}
+
+const { publication } = Astro.props;
+const { data } = publication;
+
+const citations = buildCitations({ id: publication.id, ...data });
+
+const kindLabels = {
+  journal: en.labels.journalArticle,
+  conference: en.labels.conferencePaper,
+  software: en.labels.softwareRegistration,
+} as const;
+---
+
+<article class="pub">
+  <div class="pub-year">{data.year}</div>
+  <div>
+    <h3 class="pub-title">
+      {data.url ? (
+        <a href={data.url} rel="noopener" target="_blank">
+          {data.title}
+        </a>
+      ) : (
+        data.title
+      )}
+    </h3>
+
+    {data.titleEn && <p class="pub-original">{data.titleEn}</p>}
+
+    <p class="pub-meta">
+      {data.authors} · {data.venue} · {kindLabels[data.kind]}
+      {data.pages ? `, pp. ${data.pages}` : ''}
+    </p>
+
+    <div class="pub-links">
+      {data.doi && (
+        <a href={`https://doi.org/${data.doi}`} rel="noopener" target="_blank">
+          DOI
+        </a>
+      )}
+      {data.elibraryId && (
+        <a
+          href={`https://elibrary.ru/item.asp?id=${data.elibraryId}`}
+          rel="noopener"
+          target="_blank"
+        >
+          eLibrary
+        </a>
+      )}
+      {data.url && data.url !== (data.doi ? `https://doi.org/${data.doi}` : '') && (
+        <a href={data.url} rel="noopener" target="_blank">
+          {en.actions.open}
+        </a>
+      )}
+    </div>
+
+    <details class="abstract">
+      <summary>{en.labels.abstract}</summary>
+      <p>{data.abstract}</p>
+    </details>
+
+    <details class="cite">
+      <summary>{en.actions.cite}</summary>
+      <div class="cite-body">
+        {citations.map((citation) => (
+          <div class="cite-item">
+            <div class="cite-head">
+              <span>{citation.label}</span>
+              <button
+                type="button"
+                data-copy={`${publication.id}-${citation.id}`}
+                data-copy-label={en.actions.copied}
+              >
+                {en.actions.copy}
+              </button>
+            </div>
+            <pre id={`${publication.id}-${citation.id}`}>{citation.text}</pre>
+          </div>
+        ))}
+      </div>
+    </details>
+  </div>
+</article>

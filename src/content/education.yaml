@@ -1,0 +1,36 @@
+- id: msc-ecology
+  institution: Ufa University of Science and Technology
+  degree: MSc in Ecology and Environmental Management
+  program: 'Specialization: Environmental Engineering and Auditing'
+  years: 2025–present
+  result: First year completed with excellent grades.
+  note: Ufa, Republic of Bashkortostan, Russian Federation. Programme 05.04.06 Ecology and Environmental Management.
+
+- id: bsc-is
+  institution: Ufa University of Science and Technology
+  degree: BSc with Honors
+  program: Information Systems and Technologies, GIS profile
+  years: 2021–2025
+  result: Degree with honors.
+  thesis: Application of augmented reality and GIS technologies for decision support in engineering utility management.
+
+- id: retraining-uav
+  institution: Ufa University of Science and Technology
+  degree: Professional retraining
+  program: Aerial Survey Technologies and UAV Data Processing
+  years: 2024–2025
+  result: Diploma.
+
+- id: retraining-gamedev
+  institution: Ufa University of Science and Technology
+  degree: Professional retraining
+  program: Computer Games and VR/AR Systems, Game Design
+  years: '2024'
+  result: Diploma.
+
+- id: retraining-ai
+  institution: Ufa University of Science and Technology
+  degree: Professional retraining
+  program: Artificial Intelligence Technologies
+  years: 2022–2023
+  result: Diploma.

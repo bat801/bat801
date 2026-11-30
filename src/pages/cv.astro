@@ -1,0 +1,134 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+import { skillGroups } from '../data/skills';
+import { en } from '../i18n/en';
+import { pageTitle } from '../lib/meta';
+import { withBase } from '../lib/paths';
+
+const projects = (await getCollection('projects'))
+  .filter((project) => project.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const education = await getCollection('education');
+
+const publications = (await getCollection('publications')).sort((a, b) => {
+  if (b.data.year !== a.data.year) return b.data.year - a.data.year;
+  return a.data.title.localeCompare(b.data.title);
+});
+---
+
+<BaseLayout title={pageTitle(en.cv.title)} description={en.cv.intro}>
+  <div class="container">
+    <div class="cv-actions no-print">
+      <a class="back-link" href={withBase('/')}>
+        ← {en.nav.home}
+      </a>
+      <div class="contact-actions">
+        <a class="btn btn--small btn--ghost" href={withBase('/cv/batyr-nuriev-cv.pdf')} download>
+          {en.actions.downloadPdf}
+        </a>
+        <button class="btn btn--small" type="button" data-print>
+          {en.actions.printCv}
+        </button>
+      </div>
+    </div>
+
+    <article class="cv">
+      <header>
+        <h1>{profile.name}</h1>
+        <p class="cv-role">{profile.role}</p>
+        <p class="cv-contact">
+          {profile.location} · <a href={`mailto:${profile.email}`}>{profile.email}</a> ·
+          <a href={profile.links.github}>github.com/bat801</a> ·
+          <a href={profile.links.linkedin}>LinkedIn</a> ·
+          <a href={profile.links.telegram}>@bat801_N</a>
+        </p>
+      </header>
+
+      <section class="cv-section">
+        <h2>{en.cv.summary}</h2>
+        <p>{profile.positioning}</p>
+        <p>{profile.availability}</p>
+      </section>
+
+      <section class="cv-section">
+        <h2>{en.cv.experience}</h2>
+        {projects.map((project) => (
+          <div class="cv-item">
+            <h3>
+              {project.data.title} — {project.data.tagline}
+            </h3>
+            <p>
+              {project.data.role} · {project.data.period}
+            </p>
+            <p>{project.data.summary}</p>
+            <p>
+              {en.cv.stack}: {project.data.stack.join(', ')}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      <section class="cv-section">
+        <h2>{en.cv.education}</h2>
+        {education.map((entry) => (
+          <div class="cv-item">
+            <h3>
+              {entry.data.degree}, {entry.data.program}
+            </h3>
+            <p>
+              {entry.data.institution} · {entry.data.years}
+            </p>
+            <p>{entry.data.result}</p>
+          </div>
+        ))}
+      </section>
+
+      <section class="cv-section">
+        <h2>{en.cv.publications}</h2>
+        {publications.map((publication) => (
+          <div class="cv-item">
+            <p>
+              {publication.data.authors.replace(/\.$/, '')}. {publication.data.title}.{' '}
+              <em>{publication.data.venue}</em>, {publication.data.year}
+              {publication.data.pages ? `, pp. ${publication.data.pages}` : ''}.
+              {publication.data.doi ? ` DOI: ${publication.data.doi}.` : ''}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      <section class="cv-section">
+        <h2>{en.cv.skills}</h2>
+        <dl class="cv-skills">
+          {skillGroups.map((group) => (
+            <>
+              <dt>{group.title}</dt>
+              <dd>{group.items.join(', ')}</dd>
+            </>
+          ))}
+        </dl>
+      </section>
+
+      <section class="cv-section">
+        <h2>{en.cv.languages}</h2>
+        <dl class="cv-skills">
+          {profile.languages.map((language) => (
+            <>
+              <dt>{language.name}</dt>
+              <dd>{language.level}</dd>
+            </>
+          ))}
+        </dl>
+      </section>
+    </article>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-print]')) window.print();
+  });
+</script>

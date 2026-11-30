@@ -1,0 +1,102 @@
+- id: pub-03
+  title: Оценка уровня загрязнения приземного слоя атмосферы г. Уфа бенз(а)пиреном
+  titleEn: Assessment of benzo(a)pyrene pollution levels in the surface layer of the atmosphere of Ufa city
+  authors: Nasyrova E. S., Nuriev B. A.
+  venue: Ecological Systems and Devices, No. 8
+  kind: journal
+  year: 2026
+  pages: 50–56
+  doi: 10.25791/esip.8.2026.1613
+  elibraryId: '92097582'
+  url: https://doi.org/10.25791/esip.8.2026.1613
+  language: ru
+  abstract: >
+    A long-term analysis of benzo(a)pyrene concentrations in Ufa from 2009 to 2019. The
+    study identifies a stable negative trend, significant winter exceedances of maximum
+    permissible concentrations, and a clear seasonal dependence driven by meteorological
+    and anthropogenic factors.
+  featured: true
+
+- id: pub-06
+  title: Development of a web-based platform for urban air quality monitoring
+  authors: Nuriev B.
+  venue: Foreign Language in Professional Communication — 16
+  kind: conference
+  year: 2026
+  pages: 117–121
+  elibraryId: '91295975'
+  url: https://elibrary.ru/item.asp?id=91295975
+  language: en
+  abstract: >
+    A conference paper presenting the architecture of a web platform that aggregates
+    fragmented air quality data, calculates an index adapted to Russian standards and
+    visualises stations on an interactive map.
+  featured: true
+
+- id: pub-01
+  title: Разработка цифровых двойников для формирования экосистемы «Умный кампус УУНиТ» на базе ГИС-технологий
+  titleEn: Designing digital twins for the UUST smart campus ecosystem based on GIS technologies
+  authors: Nuriev B. A., Atnabaev A. F.
+  venue: Information Technologies. Problems and Solutions, No. 3 (28)
+  kind: journal
+  year: 2024
+  pages: 100–105
+  elibraryId: '75198538'
+  url: https://elibrary.ru/item.asp?id=75198538
+  language: ru
+  abstract: >
+    The article describes the principles and stages of building digital twins of university
+    buildings on a GIS basis: technology stack selection, data collection, vectorisation and
+    three-dimensional modelling for campus management.
+  featured: true
+
+- id: pub-02
+  title: Разработка цифровых двойников для формирования интеллектуальной экосистемы кампуса
+  titleEn: Designing digital twins for an intelligent campus ecosystem
+  authors: Nuriev B. A., Atnabaev A. F.
+  venue: Young Herald of USATU, No. 2 (31)
+  kind: journal
+  year: 2024
+  pages: 96–100
+  elibraryId: '80297637'
+  url: https://elibrary.ru/item.asp?id=80297637
+  language: ru
+  abstract: >
+    An analysis of digital twin development for university buildings as a component of
+    campus digitalisation, with attention to three-dimensional visualisation and
+    infrastructure management.
+  featured: false
+
+- id: pub-05
+  title: Интеграция ГИС и технологий дополненной реальности для визуализации подземных коммуникаций
+  titleEn: Integrating GIS and augmented reality for visualising underground utilities
+  authors: Nuriev B. A., Zharkov N. I.
+  venue: Mavlyutov Readings XVIII
+  kind: conference
+  year: 2024
+  pages: 606–610
+  elibraryId: '80346984'
+  url: https://elibrary.ru/item.asp?id=80346984
+  language: ru
+  abstract: >
+    The paper presents the architecture of a system that combines GIS data with augmented
+    reality to visualise underground utilities, and discusses the accuracy and safety
+    benefits for construction and repair work.
+  featured: false
+
+- id: pub-04
+  title: Проектирование цифровых двойников для создания экосистемы «Умный кампус УУНиТ» на базе ГИС-технологий
+  titleEn: Designing digital twins for the UUST smart campus ecosystem based on GIS technologies
+  authors: Nuriev B. A., Ilyasov R. R.
+  venue: Mavlyutov Readings XVII
+  kind: conference
+  year: 2024
+  pages: 574–578
+  elibraryId: '80327985'
+  url: https://elibrary.ru/item.asp?id=80327985
+  language: ru
+  abstract: >
+    A conference paper on the design of digital twins for university buildings and
+    structures as a basic element of university digitalisation, with examples of GIS-based
+    use.
+  featured: false

@@ -1,0 +1,328 @@
+- id: argus
+  title: ARGUS
+  tagline: Augmented reality for underground utility inspection
+  role: Author, system architect, developer
+  period: 2024–2025
+  status: prototype
+  domains: [AR, GIS, .NET]
+  stack: [Unity, C#, AR Foundation, ARCore, ArcGIS Pro, Blender]
+  links:
+    repo: https://github.com/bat801/ARGUS
+    certificate: https://elibrary.ru/item.asp?id=82912458
+  summary: A mobile AR application that lets maintenance crews see underground heating networks through a tablet camera.
+  problem: >
+    Underground heating networks are invisible until something breaks. Crews work from
+    paper drawings that are outdated, hard to read in the field and disconnected from the
+    actual equipment. Commercial AR and GIS products exist, but they depend on expensive
+    hardware, stable internet and subscriptions that are hard to justify for a university
+    campus.
+  approach: >
+    I built a marker-based AR application for Android. Thermal chambers, pipes and valves
+    are modelled in ArcGIS Pro and Blender, exported to Unity, and anchored to printed
+    markers on site. The application recognises a marker, places the 3D model in the real
+    position and exposes attribute data and interactive valve states. The system works
+    offline, which matters in basements and utility tunnels. The architecture was designed
+    with SADT, UML and an ER model before implementation.
+  decisions:
+    - title: Marker tracking instead of GPS
+      detail: GPS is unreliable indoors and underground. A printed marker gives a stable pose and a known reference. The tradeoff is that a marker must be present and readable at the inspection point.
+    - title: Unity and AR Foundation instead of a native Android stack
+      detail: AR Foundation provides cross-platform tracking and a mature 3D pipeline. The tradeoff is a larger build and less direct access to platform APIs.
+    - title: Offline by default
+      detail: All models and attribute data are bundled with the application. This removes network dependency in the field but makes remote updates a separate problem.
+  outcomes:
+    - Working Android prototype tested on tablets.
+    - Nine 3D models of thermal chambers and utility elements.
+    - Registered software certificate RU 2025684125.
+    - Bachelor thesis defended with honors, including SADT, UML and ERD documentation.
+  next:
+    - Synchronise valve state between devices.
+    - Measure marker recognition across lighting conditions.
+    - Profile battery consumption during long field sessions.
+  media:
+    - id: argus-ui
+      alt: ARGUS tablet interface showing a 3D model of thermal chamber 6 and a toggleable layer list.
+      caption: 'Tablet build: the active chamber model and its attribute layers.'
+    - id: argus-field
+      alt: A phone camera view of a wooden surface with a 3D model of thermal chamber 6 anchored over a printed marker.
+      caption: 'Field test: the model is anchored to a printed marker and follows the device.'
+    - id: argus-model
+      alt: 3D model of a thermal chamber with pipes, valves and inspection hatches.
+      caption: 'One of the nine chamber models built in Blender and ArcGIS Pro.'
+  featured: true
+  relatedPublication: pub-05
+  relatedCredential: certificate-software
+  order: 1
+
+- id: ufa-air
+  title: Ufa Air Digital Twin
+  tagline: A readable digital twin of urban air quality
+  role: Founder, project lead, full-stack developer
+  period: 2025–present
+  status: mvp
+  domains: [GIS, Web, Environment]
+  stack: [React, TypeScript, Vite, Leaflet, C# .NET, Python, PostgreSQL, TimescaleDB]
+  links:
+    repo: https://github.com/bat801/ufa-air-digital-twin
+    demo: https://bat801.github.io/ufa-air-digital-twin/
+  summary: A web platform that aggregates fragmented air quality data and visualises it on an interactive map with an explainable index.
+  problem: >
+    Air quality data in Ufa is published by several agencies in PDFs, scans and
+    unstructured tables. Citizens cannot compare stations, and specialists spend hours
+    normalising the same numbers. There is no single, explainable index adapted to Russian
+    maximum permissible concentrations.
+  approach: >
+    The MVP aggregates data for nine monitoring stations and eleven pollutants, calculates
+    an air quality index tied to Russian standards, and presents it on a Leaflet map with
+    station cards and charts. The frontend is React and TypeScript; the target architecture
+    adds C# and Python parsers, a PostgreSQL and TimescaleDB backend and a public API.
+  decisions:
+    - title: Ship a static MVP before the backend
+      detail: GitHub Pages and prepared data allowed the interface and index logic to be validated with real users before investing in ingestion. The tradeoff is that the current demo is not live.
+    - title: A custom index tied to Russian MPC
+      detail: International AQI scales do not map cleanly to Russian maximum permissible concentrations. A custom index is more meaningful locally, at the cost of international comparability.
+    - title: TimescaleDB in the target architecture
+      detail: Air quality is a time-series problem. TimescaleDB fits the query patterns better than plain PostgreSQL. The tradeoff is additional operational complexity for a small team.
+  outcomes:
+    - Student Startup grant of 1,000,000 RUB, application StS-611420.
+    - Live MVP with an interactive map, nine stations and eleven pollutants.
+    - Research article on benzo(a)pyrene published in a VAK journal.
+    - Legal entity registered and grant reporting completed.
+  next:
+    - Automated ingestion from Roshydromet, the Ministry of Ecology and Rospotrebnadzor.
+    - PostgreSQL and TimescaleDB backend with a public API.
+    - Short-term forecasting with gradient boosting and LSTM models.
+  media:
+    - id: ufa-air-ui
+      alt: Ufa Air Digital Twin map with station markers, an open station card and pollutant readings in the side panel.
+      caption: 'MVP: nine stations, eleven pollutants and an index tied to Russian maximum permissible concentrations.'
+  featured: true
+  relatedPublication: pub-03
+  order: 2
+
+- id: cellhunter
+  title: CellHunter
+  tagline: Automated nuclei counting for microscopy images
+  role: Author, developer
+  period: Ongoing
+  status: mvp
+  domains: [AI/CV, Desktop, .NET]
+  stack: [C#, WPF, .NET 8, Python, Cellpose 3.0.7, OpenCV, NumPy, Pandas]
+  links:
+    repo: https://github.com/bat801/CellHunter
+  summary: A Windows desktop application that counts nuclei in microscopy images and writes an Excel report without requiring any scripting.
+  problem: >
+    Counting nuclei manually is slow and inconsistent: two annotators can disagree by more
+    than thirty percent on the same field. Existing tools assume a Python environment,
+    notebooks or a cloud upload, which is a barrier for biologists and a privacy problem for
+    unpublished images.
+  approach: >
+    A WPF shell starts a Python analyzer as a child process, streams progress line by line
+    and receives a JSON summary. The analyzer runs Cellpose 3.0.7 segmentation, counts
+    nuclei and writes an Excel report next to the source images. Everything runs locally.
+    The repository includes a reproducible sample run on the BBBC001 dataset with manual
+    annotations for comparison.
+  decisions:
+    - title: Cellpose instead of YOLO
+      detail: Stock COCO weights do not detect cells, and training a YOLO model was out of scope for the MVP. Cellpose generalises well to microscopy. The tradeoff is undercounting on dense, low-contrast fields, which is documented.
+    - title: A separate Python process over stdio
+      detail: The .NET shell and the Python analyzer have different dependency lifecycles. A process boundary keeps the desktop app simple and the analyzer reusable from the command line. The tradeoff is deployment and IPC complexity.
+    - title: Local-only processing
+      detail: Images never leave the machine. This is the right default for unpublished research data, but it rules out collaboration features for now.
+  outcomes:
+    - End-to-end pipeline from a folder of images to an Excel report.
+    - Reproducible sample run with counts, timings and comparison against two annotators.
+    - Documented limitations instead of inflated accuracy claims.
+  next:
+    - One-click installer and packaging.
+    - Tests for the bridge protocol and the analyzer.
+    - Image preview with a detection overlay.
+    - English localisation of the interface.
+  media:
+    - id: cellhunter-ui
+      alt: CellHunter window after a completed run, with per-file counts, timings and an Excel export button.
+      caption: 'A six-image run with per-file counts, timings and an Excel report.'
+    - id: cellhunter-detection
+      alt: Microscopy field with green outlines drawn around each detected nucleus.
+      caption: 'Cellpose segmentation on a BBBC001 field; green outlines mark detected nuclei.'
+  featured: true
+  order: 3
+
+- id: bars
+  title: BARS
+  tagline: An end-to-end encrypted messenger for a small trusted circle
+  role: Author, developer
+  period: 2025–2026
+  status: released
+  domains: [Web, Security]
+  stack: [Vite, Vanilla JavaScript, Supabase, HPKE, WebCrypto, IndexedDB]
+  links:
+    repo: https://github.com/bat801/bars
+  summary: A private messenger with per-device keys, server-blind encryption and invite-only access.
+  problem: >
+    Small groups often need a private space that is not a public social network. Mainstream
+    messengers require trust in the server, and self-hosted alternatives are heavy to
+    operate. The goal was a focused messenger for three to five people where the server
+    cannot read messages.
+  approach: >
+    Each browser or device holds a non-extractable P-256 key pair in IndexedDB. Every
+    message gets a random AES-256-GCM key, wrapped separately for each active device with
+    HPKE Auth. Supabase stores only ciphertext and key envelopes. Row-level security and
+    security-definer RPCs control access, sessions are bound to devices, and new devices
+    need approval from an existing one.
+  decisions:
+    - title: No UI framework
+      detail: A small vanilla JavaScript application keeps the bundle and the attack surface small. The tradeoff is manual state management and more discipline in the codebase.
+    - title: Server-blind encryption
+      detail: The server never receives plaintext or private keys. This protects the conversation but rules out server-side search, moderation and recovery without a user-held kit.
+    - title: Device approval as the trust anchor
+      detail: A new device stays pending until an active device approves it and the fingerprint is compared. This blocks stolen passwords from silently joining, at the cost of extra friction.
+  outcomes:
+    - Version 0.4.0 with direct conversations, unread counters and private read state.
+    - Fifty-nine tests covering cryptography, database policies and UI helpers.
+    - Explicit limitations documented, including the absence of forward secrecy.
+  next:
+    - Attachments and stickers.
+    - Service worker and push notifications.
+    - A Signal-style ratchet for forward secrecy.
+  featured: true
+  order: 4
+
+- id: fenrir
+  title: Fenrir
+  tagline: A voice-controlled desktop assistant for Windows
+  role: Author, developer
+  period: Ongoing
+  status: prototype
+  domains: [.NET, Desktop, AI]
+  stack: [C# .NET 8, Python, faster-whisper, System.Speech, NAudio, Win32 API]
+  links:
+    repo: https://github.com/bat801/Fenrir
+  summary: A local voice assistant that recognises commands, speaks back and performs Windows actions.
+  problem: >
+    Many routine desktop actions are keyboard-heavy: opening tools, cleaning caches,
+    checking the time, controlling volume. Cloud assistants send audio to a server and
+    rarely integrate with Windows maintenance tasks.
+  approach: >
+    A hotkey starts audio capture, faster-whisper transcribes speech locally, and a
+    deterministic two-stage router matches the command to a skill. Each skill validates
+    the request before execution, so a trigger word alone is not enough. Destructive
+    actions require confirmation.
+  decisions:
+    - title: Deterministic routing instead of an LLM
+      detail: A predictable router avoids false matches and works offline. The tradeoff is a limited vocabulary and more explicit command design.
+    - title: Local Whisper
+      detail: Audio stays on the machine and the assistant works without a network after the model is downloaded. The tradeoff is a large model and CPU cost.
+    - title: Confirmation for destructive actions
+      detail: Cleanup commands ask before deleting anything. Safety beats speed for operations that touch system files.
+  outcomes:
+    - Working voice and text assistant with a documented skill set.
+    - Cleanup skills for temporary files, recycle bin and shader caches.
+    - Diagnostic flags for paths, interpreter and command routing.
+  next:
+    - Wake word activation.
+    - Local LLM integration for freer commands.
+    - System tray application.
+  featured: true
+  order: 5
+
+- id: tts-postcard
+  title: TTS Postcard
+  tagline: A local voice postcard in Russian, Bashkir and English
+  role: Author, developer
+  period: Ongoing
+  status: mvp
+  domains: [AI, Desktop, .NET]
+  stack: [Python, Silero TTS, WPF, .NET 8, NAudio]
+  links: {}
+  summary: A desktop tool that synthesises speech with Silero TTS, including Bashkir voices and an accent matrix.
+  problem: >
+    Local text-to-speech tools rarely cover Bashkir, and cloud services add cost and
+    privacy concerns. There was no simple way to generate a voice message in Russian,
+    Bashkir or English with a consistent voice.
+  approach: >
+    A Python worker exposes Silero TTS over a JSON-lines protocol; a WPF shell provides
+    voice selection, search, favourites, stress marks and progress. The catalogue covers
+    60 voices in the base model, 5 Russian voices with automatic stress and 118 English
+    voices.
+  decisions:
+    - title: A worker process instead of embedding Python
+      detail: Heavy model dependencies stay isolated from the .NET application. The tradeoff is an IPC protocol and process lifecycle management.
+    - title: Silero instead of a cloud service
+      detail: Silero is local, free and includes Bashkir voices. The tradeoff is uneven voice quality and manual model management.
+  outcomes:
+    - WPF MVP with voice search, favourites and an accent matrix.
+    - Forty-six unit tests that do not require loading the model.
+  next:
+    - Packaging and installer.
+    - Themes and documentation polish.
+  media:
+    - id: tts-ui
+      alt: TTS Postcard window with a Bashkir voice selected, an accent matrix and synthesis controls.
+      caption: 'Bashkir voice selection with an accent matrix and stress control.'
+  featured: true
+  order: 6
+
+- id: dino
+  title: Dino
+  tagline: Multiplayer mini-games for friends
+  role: Author, developer
+  period: '2025'
+  status: prototype
+  domains: [Web]
+  stack: [HTML, CSS, JavaScript, Supabase]
+  links:
+    repo: https://github.com/bat801/dino
+    demo: https://bat801.github.io/dino/
+  summary: A mobile-first web application for playing simple games with friends in real time.
+  problem: >
+    Casual games with friends usually require an account on a large platform and a heavy
+    client. A small private space with a few games and a shared leaderboard is enough.
+  approach: >
+    A vanilla JavaScript frontend with Supabase authentication and realtime channels.
+    The project is intentionally simple and mobile-first.
+  decisions:
+    - title: Vanilla JavaScript over a framework
+      detail: The game logic is small and the bundle stays minimal. The tradeoff is more manual DOM work.
+  outcomes:
+    - Landing page, authentication and realtime foundation.
+    - Mobile-first layout.
+  next:
+    - Tic-tac-toe, Wordly and Balda game modes.
+    - Leaderboards and friend invitations.
+  featured: false
+  order: 7
+
+- id: blz
+  title: Blizzard Brotherhood
+  tagline: A web reader for light novel translations
+  role: Author, developer
+  period: Ongoing
+  status: released
+  domains: [Web]
+  stack: [HTML, CSS, JavaScript, Supabase]
+  links:
+    repo: https://github.com/BlizzardBrotherhood/BLZ
+    demo: https://blizzardbrotherhood.github.io/BLZ/
+  summary: A reading platform for Russian translations of light and web novels, with a customisable reader.
+  problem: >
+    Readers of translated novels need a clean reading experience across devices and a way
+    to keep reading progress. Generic blog platforms are awkward for chapter-based content.
+  approach: >
+    Static pages backed by Supabase for titles and chapters, with a reader that stores
+    font, theme and progress settings in the browser. BlizzardBrotherhood is my second
+    account: I design, build and run the site under that pseudonym.
+  decisions:
+    - title: Static hosting with Supabase as content storage
+      detail: The site stays cheap and fast while content remains editable without a deployment. The tradeoff is a client-side data layer that must be secured carefully.
+  outcomes:
+    - Live site with a chapter reader, sorting and saved reading settings.
+  next:
+    - Search across titles and chapters.
+    - Comments and new-chapter notifications.
+  media:
+    - id: blz-ui
+      alt: Blizzard Brotherhood catalogue with three novels, chapter progress and reading status.
+      caption: 'Catalogue view with chapter progress, tags and status.'
+  featured: false
+  order: 8

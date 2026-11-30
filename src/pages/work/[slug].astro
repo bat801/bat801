@@ -1,0 +1,183 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArtifactRow from '../../components/ArtifactRow.astro';
+import { en } from '../../i18n/en';
+import { pageTitle } from '../../lib/meta';
+import { workImages } from '../../data/workImages';
+import { withBase } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+
+const publications = await getCollection('publications');
+const credentials = await getCollection('credentials');
+
+const relatedPublication = data.relatedPublication
+  ? publications.find((publication) => publication.id === data.relatedPublication)
+  : undefined;
+
+const relatedCredential = data.relatedCredential
+  ? credentials.find((credential) => credential.id === data.relatedCredential)
+  : undefined;
+
+const description = `${data.title}: ${data.tagline}`;
+
+const media = data.media.flatMap((item) => {
+  const src = workImages[item.id];
+  return src ? [{ ...item, src }] : [];
+});
+const [cover, ...gallery] = media;
+---
+
+<BaseLayout title={pageTitle(data.title)} description={description} ogType="article">
+  <header class="case-header">
+    <div class="container">
+      <a class="back-link" href={withBase('/work/')}>
+        ← {en.actions.back}
+      </a>
+      <h1>{data.title}</h1>
+      <p class="case-tagline">{data.tagline}</p>
+
+      <dl class="case-meta">
+        <div>
+          <dt>{en.labels.role}</dt>
+          <dd>{data.role}</dd>
+        </div>
+        <div>
+          <dt>{en.labels.period}</dt>
+          <dd>{data.period}</dd>
+        </div>
+        <div>
+          <dt>{en.labels.status}</dt>
+          <dd>{en.status[data.status]}</dd>
+        </div>
+        <div>
+          <dt>{en.labels.domains}</dt>
+          <dd>{data.domains.join(', ')}</dd>
+        </div>
+      </dl>
+    </div>
+  </header>
+
+  {cover && (
+    <div class="container case-media">
+      <figure class="case-figure case-figure--cover">
+        <Image
+          src={cover.src}
+          alt={cover.alt}
+          widths={[640, 960, 1280, 1600]}
+          sizes="(max-width: 1100px) 100vw, 1040px"
+          loading="eager"
+        />
+        <figcaption>{cover.caption}</figcaption>
+      </figure>
+
+      {gallery.length > 0 && (
+        <div class:list={['case-gallery', { 'case-gallery--single': gallery.length === 1 }]}>
+          {gallery.map((item) => (
+            <figure class="case-figure">
+              <Image
+                src={item.src}
+                alt={item.alt}
+                widths={[480, 720, 960]}
+                sizes="(max-width: 700px) 100vw, 40vw"
+              />
+              <figcaption>{item.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+    </div>
+  )}
+
+  <div class="container case-body">
+    <div>
+      <section class="case-section">
+        <h2>{en.labels.problem}</h2>
+        <p>{data.problem}</p>
+      </section>
+
+      <section class="case-section">
+        <h2>{en.labels.approach}</h2>
+        <p>{data.approach}</p>
+      </section>
+
+      <section class="case-section">
+        <h2>{en.labels.decisions}</h2>
+        <ul class="decision-list">
+          {data.decisions.map((decision) => (
+            <li>
+              <strong>{decision.title}</strong>
+              <span>{decision.detail}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="case-section">
+        <h2>{en.labels.outcomes}</h2>
+        <ul class="bullet-list">
+          {data.outcomes.map((outcome) => (
+            <li>{outcome}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="case-section">
+        <h2>{en.labels.next}</h2>
+        <ul class="bullet-list">
+          {data.next.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      {(relatedPublication || relatedCredential) && (
+        <section class="case-section">
+          <h2>{en.case.related}</h2>
+          <ul class="bullet-list">
+            {relatedPublication && (
+              <li>
+                <a href={withBase('/research/#publications')}>{relatedPublication.data.title}</a>
+                {' — '}
+                {relatedPublication.data.venue}, {relatedPublication.data.year}
+              </li>
+            )}
+            {relatedCredential && (
+              <li>
+                <a href={withBase('/recognition/')}>{relatedCredential.data.title}</a>
+                {' — '}
+                {relatedCredential.data.issuer}, {relatedCredential.data.year}
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
+    </div>
+
+    <aside class="case-aside">
+      <h2>{en.labels.stack}</h2>
+      <div class="chip-list">
+        {data.stack.map((item) => (
+          <span class="chip">{item}</span>
+        ))}
+      </div>
+      <ArtifactRow links={data.links} />
+    </aside>
+  </div>
+</BaseLayout>

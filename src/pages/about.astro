@@ -1,0 +1,128 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import portrait from '../assets/portrait.jpg';
+import { profile } from '../data/profile';
+import { skillGroups } from '../data/skills';
+import { en } from '../i18n/en';
+import { pageTitle } from '../lib/meta';
+import { withBase } from '../lib/paths';
+
+const education = await getCollection('education');
+---
+
+<BaseLayout title={pageTitle(en.about.title)} description={en.about.intro} ogType="profile">
+  <header class="page-header">
+    <div class="container about-header">
+      <div>
+        <p class="eyebrow">{en.eyebrows.profile}</p>
+        <h1>{en.about.title}</h1>
+        <p>{en.about.intro}</p>
+      </div>
+      <figure class="about-portrait">
+        <Image
+          src={portrait}
+          alt={`${en.a11y.portraitOf} ${profile.name}`}
+          widths={[240, 480]}
+          sizes="(max-width: 760px) 180px, 240px"
+        />
+      </figure>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container prose">
+      <SectionHeading index="01" title={en.about.bioTitle} />
+      {en.about.bio.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading index="02" title={en.about.education} />
+      <ul class="timeline">
+        {education.map((entry) => (
+          <li>
+            <div class="timeline-date">{entry.data.years}</div>
+            <h3>
+              {entry.data.degree}, {entry.data.program}
+            </h3>
+            <p>{entry.data.institution}</p>
+            <p>{entry.data.result}</p>
+            {entry.data.thesis && (
+              <p>
+                {en.about.thesis}: {entry.data.thesis}
+              </p>
+            )}
+            {entry.data.note && <p>{entry.data.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split-section">
+      <div>
+        <SectionHeading index="03" title={en.about.languages} />
+        <dl class="facts-list facts-list--compact">
+          {profile.languages.map((language) => (
+            <div>
+              <dt>{language.name}</dt>
+              <dd>{language.level}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div>
+        <SectionHeading index="04" title={en.about.howTitle} />
+        <p class="lede">{en.about.howText}</p>
+        <dl class="facts-list facts-list--compact">
+          <div>
+            <dt>{en.about.location}</dt>
+            <dd>{profile.location}</dd>
+          </div>
+          <div>
+            <dt>{en.about.availability}</dt>
+            <dd>{profile.availability}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading index="05" title={en.about.skills} />
+      <div class="skills-grid">
+        {skillGroups.map((group) => (
+          <div class="skill-group">
+            <h3>{group.title}</h3>
+            <p>{group.items.join(' · ')}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container contact-strip">
+      <div>
+        <h2>{profile.availability}</h2>
+        <p>{profile.location}</p>
+      </div>
+      <div class="contact-actions">
+        <a class="btn" href={`mailto:${profile.email}`}>
+          {en.actions.contact}
+        </a>
+        <a class="btn btn--ghost" href={withBase('/cv/batyr-nuriev-cv.pdf')} download>
+          {en.actions.downloadCv}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

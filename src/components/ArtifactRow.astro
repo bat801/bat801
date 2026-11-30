@@ -1,0 +1,35 @@
+---
+import { en } from '../i18n/en';
+
+interface Props {
+  links: {
+    repo?: string;
+    demo?: string;
+    paper?: string;
+    certificate?: string;
+  };
+}
+
+const { links } = Astro.props;
+
+const items: Array<{ label: string; href: string | undefined }> = [
+  { label: en.actions.repo, href: links.repo },
+  { label: en.actions.demo, href: links.demo },
+  { label: en.actions.paper, href: links.paper },
+  { label: en.actions.certificate, href: links.certificate },
+];
+
+const available = items.filter((item): item is { label: string; href: string } =>
+  Boolean(item.href),
+);
+---
+
+{available.length > 0 && (
+  <div class="artifact-row">
+    {available.map((item) => (
+      <a href={item.href} rel="noopener" target="_blank">
+        {item.label}
+      </a>
+    ))}
+  </div>
+)}

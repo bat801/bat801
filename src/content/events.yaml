@@ -1,0 +1,78 @@
+- id: science-week-2023
+  name: Science Week 2023
+  city: Ufa
+  country: Russia
+  start: '2023-04-18'
+  kind: forum
+  role: participant
+
+- id: mavlyutov-xvii
+  name: XVII All-Russian Youth Scientific Conference "Mavlyutov Readings"
+  city: Ufa
+  country: Russia
+  start: '2023-11-21'
+  end: '2023-11-23'
+  kind: conference
+  role: participant
+
+- id: spring-school-2024
+  name: I All-Russian Spring School-Seminar of Young Scientists "Current Problems of Science and Technology"
+  city: Ufa
+  country: Russia
+  start: '2024-04-22'
+  end: '2024-05-31'
+  kind: school
+  role: participant
+
+- id: it-days-2024
+  name: IT'Days–2024 "Information Technologies in the Fuel and Energy Complex"
+  city: Ufa
+  country: Russia
+  start: '2024-05-21'
+  end: '2024-05-24'
+  kind: forum
+  role: participant
+
+- id: mavlyutov-xviii
+  name: XVIII All-Russian Youth Scientific Conference "Mavlyutov Readings"
+  city: Ufa
+  country: Russia
+  start: '2024-11-25'
+  end: '2024-11-29'
+  kind: conference
+  role: participant
+
+- id: young-scientists-congress-2025
+  name: XIII All-Russian Congress of Councils of Young Scientists and Student Scientific Societies
+  city: Ufa
+  country: Russia
+  start: '2025-07-02'
+  end: '2025-07-04'
+  kind: forum
+  role: participant
+
+- id: mavlyutov-xix
+  name: XIX All-Russian Youth Scientific Conference "Mavlyutov Readings"
+  city: Ufa
+  country: Russia
+  start: '2025-11-24'
+  end: '2025-11-28'
+  kind: conference
+  role: participant
+
+- id: foreign-language-2026
+  name: XVI All-Russian Scientific and Practical Conference "Foreign Language in Professional Communication"
+  city: Ufa
+  country: Russia
+  start: '2026-04-13'
+  end: '2026-04-25'
+  kind: conference
+  role: participant
+
+- id: ural-forum-2026
+  name: First Ural Metallurgical Mining Forum "Science and Technologies"
+  city: Ufa
+  country: Russia
+  start: '2026-04-21'
+  kind: forum
+  role: participant

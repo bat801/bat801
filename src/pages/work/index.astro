@@ -1,0 +1,136 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import ArtifactRow from '../../components/ArtifactRow.astro';
+import Tag from '../../components/Tag.astro';
+import { en } from '../../i18n/en';
+import { pageTitle } from '../../lib/meta';
+import { withBase } from '../../lib/paths';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const mainProjects = projects.filter((project) => project.data.featured);
+const otherProjects = projects.filter((project) => !project.data.featured);
+
+const filters = [
+  { id: 'all', label: en.work.all },
+  { id: 'ai', label: en.work.filters.ai },
+  { id: 'gis', label: en.work.filters.gis },
+  { id: 'dotnet', label: en.work.filters.dotnet },
+  { id: 'web', label: en.work.filters.web },
+] as const;
+
+const filterMap: Record<string, string[]> = {
+  ai: ['AI/CV', 'AI'],
+  gis: ['GIS', 'AR'],
+  dotnet: ['.NET', 'Desktop'],
+  web: ['Web'],
+};
+
+function matches(domains: string[], filter: string) {
+  if (filter === 'all') return true;
+  const wanted = filterMap[filter] ?? [];
+  return domains.some((domain) => wanted.includes(domain));
+}
+---
+
+<BaseLayout title={pageTitle(en.work.title)} description={en.work.intro}>
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">{en.eyebrows.portfolio}</p>
+      <h1>{en.work.title}</h1>
+      <p>{en.work.intro}</p>
+    </div>
+  </header>
+
+  <section class="section section--tight">
+    <div class="container">
+      <SectionHeading index="01" title={en.home.selectedWork} />
+      <div class="work-filters" role="group" aria-label={en.a11y.filterProjects}>
+        {filters.map((filter) => (
+          <button
+            class="filter-btn"
+            type="button"
+            data-filter={filter.id}
+            aria-pressed={filter.id === 'all' ? 'true' : 'false'}
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="card-grid" data-project-grid>
+        {mainProjects.map((project, index) => (
+          <div
+            class="filter-item"
+            data-domains={project.data.domains.join('|')}
+            data-match-ai={matches(project.data.domains, 'ai')}
+            data-match-gis={matches(project.data.domains, 'gis')}
+            data-match-dotnet={matches(project.data.domains, 'dotnet')}
+            data-match-web={matches(project.data.domains, 'web')}
+          >
+            <ProjectCard project={project} index={index + 1} />
+          </div>
+        ))}
+      </div>
+
+      <p class="filter-empty" data-filter-empty hidden>
+        {en.work.empty}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading index="02" title={en.work.other} intro={en.work.otherIntro} />
+      <ul class="other-projects">
+        {otherProjects.map((project) => (
+          <li>
+            <div class="other-project-head">
+              <h3>
+                <a href={withBase(`/work/${project.id}/`)}>{project.data.title}</a>
+              </h3>
+              <div class="project-tags">
+                {project.data.domains.map((domain) => (
+                  <Tag label={domain} />
+                ))}
+              </div>
+            </div>
+            <p>{project.data.tagline}</p>
+            <ArtifactRow links={project.data.links} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const buttons = Array.from(document.querySelectorAll('[data-filter]'));
+    const items = Array.from(document.querySelectorAll('.filter-item'));
+    const empty = document.querySelector('[data-filter-empty]');
+    if (!buttons.length || !items.length) return;
+
+    function apply(filter) {
+      let visible = 0;
+      for (const item of items) {
+        const show =
+          filter === 'all'
+            ? true
+            : item.dataset['match' + filter[0].toUpperCase() + filter.slice(1)] === 'true';
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+      if (empty) empty.hidden = visible > 0;
+    }
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+        apply(button.dataset.filter);
+      });
+    }
+  })();
+</script>

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { en } from '../i18n/en';
+import { pageTitle } from '../lib/meta';
+import { withBase } from '../lib/paths';
+---
+
+<BaseLayout title={pageTitle(en.notFound.title)} description={en.notFound.text} noindex>
+  <div class="container not-found">
+    <p class="eyebrow">404</p>
+    <h1>{en.notFound.title}</h1>
+    <p>{en.notFound.text}</p>
+    <div class="hero-actions">
+      <a class="btn" href={withBase('/')}>
+        {en.notFound.back}
+      </a>
+      <a class="btn btn--ghost" href={withBase('/work/')}>
+        {en.nav.work}
+      </a>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CredentialCard from '../components/CredentialCard.astro';
+import { en } from '../i18n/en';
+import { pageTitle } from '../lib/meta';
+
+const credentials = await getCollection('credentials');
+
+const order = ['degree', 'diploma', 'certificate', 'award', 'grant', 'olympiad'] as const;
+
+const groups = order
+  .map((kind) => ({
+    kind,
+    label: en.recognition.groups[kind],
+    items: credentials
+      .filter((credential) => credential.data.kind === kind)
+      .sort((a, b) => b.data.year - a.data.year),
+  }))
+  .filter((group) => group.items.length > 0);
+---
+
+<BaseLayout title={pageTitle(en.recognition.title)} description={en.recognition.intro}>
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">{en.eyebrows.credentials}</p>
+      <h1>{en.recognition.title}</h1>
+      <p>{en.recognition.intro}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      {groups.map((group) => (
+        <div class="credential-group">
+          <h2>{group.label}</h2>
+          <div class="credential-grid">
+            {group.items.map((credential) => (
+              <CredentialCard credential={credential} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

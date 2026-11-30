@@ -1,0 +1,115 @@
+<!doctype html>
+<!--
+  Source template for the Open Graph image (1200 × 630).
+  Regenerate public/og/og.png after changing the copy:
+
+  msedge --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+    --window-size=1200,630 --screenshot=public/og/og.png scripts/og.html
+
+  Render with the same fonts as the site when possible; the current image uses
+  Georgia and Courier New so it can be reproduced on any machine.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        width: 1200px;
+        height: 630px;
+        background: #fafaf8;
+        color: #14161a;
+        font-family: Georgia, 'Times New Roman', serif;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 64px 72px 56px;
+        border: 1px solid #e3e1da;
+      }
+      .top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      .mono {
+        font-family: 'Courier New', monospace;
+        font-size: 14px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #0f5b5a;
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        border: 2px solid #14161a;
+        font-family: Georgia, serif;
+        font-size: 24px;
+        letter-spacing: 0.06em;
+      }
+      h1 {
+        margin: 0;
+        font-size: 118px;
+        line-height: 0.94;
+        font-weight: 500;
+        letter-spacing: -0.035em;
+      }
+      .role {
+        margin: 26px 0 0;
+        font-family: 'Courier New', monospace;
+        font-size: 18px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #5b616b;
+        max-width: 900px;
+        line-height: 1.5;
+      }
+      .bottom {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        border-top: 2px solid #14161a;
+        padding-top: 18px;
+      }
+      .bottom p {
+        margin: 0;
+        font-family: 'Courier New', monospace;
+        font-size: 15px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #5b616b;
+      }
+      .bottom .accent {
+        color: #0f5b5a;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <div>
+        <div class="mono">Portfolio</div>
+      </div>
+      <div class="mark">BN</div>
+    </div>
+
+    <div>
+      <h1>Batyr Nuriev</h1>
+      <p class="role">
+        C#/.NET developer · Applied AI and computer vision · GIS, AR and digital twins
+      </p>
+    </div>
+
+    <div class="bottom">
+      <p class="accent">bat801.github.io</p>
+      <p>Novi Sad, Serbia</p>
+    </div>
+  </body>
+</html>
