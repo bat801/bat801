@@ -1,0 +1,384 @@
+# Portfolio site (bat801/bat801)
+
+Personal portfolio of **Batyr Nuriev** — C#/.NET developer and R&D specialist in applied AI,
+computer vision, GIS, augmented reality and digital twins.
+
+The site is a static Astro build deployed to GitHub Pages. It presents selected engineering
+projects as case studies, the research record, the startup and grant, a printable CV and a
+grouped list of credentials. English is the only interface language in v1; the code base is
+prepared for five locales.
+
+- Production URL: <https://bat801.github.io/bat801/> (after the first deploy)
+- Status: English v1 implemented and verified locally; repository not pushed yet
+- Content source of truth: [`docs/FACTS.md`](docs/FACTS.md)
+- The repository root also holds the profile `README.md` shown on the GitHub profile page; this
+  document covers the site itself.
+
+## Current status
+
+| Area          | State                                                                                            |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| Pages         | 16 built pages: home, work index, 8 case studies, research, startup, about, recognition, CV, 404 |
+| Content       | 8 projects, 6 publications, 7 credentials, 9 events, 5 education entries                         |
+| Checks        | `astro check` clean, build clean, 0 broken links, 0 missing anchors, 0 HTML problems             |
+| Accessibility | Lighthouse 100 on every audited page (desktop, production preview)                               |
+| SEO           | Canonical URLs, Open Graph, Twitter cards, JSON-LD `Person`, sitemap, robots.txt                 |
+| CV            | Two-page A4 PDF with a selectable text layer at `public/cv/batyr-nuriev-cv.pdf`                  |
+| Deployment    | GitHub Actions workflow ready; Pages not enabled yet                                             |
+| Languages     | English only; dictionaries, i18n config and locale helpers in place                              |
+
+## Requirements
+
+- Node.js 22 or newer (the CI workflow pins Node 22)
+- npm 10 or newer
+- Any modern browser; a Chromium browser is needed only to regenerate the CV PDF and the
+  Open Graph image
+
+## Quick start
+
+```bash
+npm install
+npm run dev        # http://localhost:4321/
+```
+
+Build and inspect the production output:
+
+```bash
+npm run build
+npm run preview    # serves dist/ on http://localhost:4321/
+```
+
+## Scripts
+
+| Command                        | What it does                                                                                                                        |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                  | Astro development server with hot reload                                                                                            |
+| `npm run build`                | Static build into `dist/`, including the sitemap                                                                                    |
+| `npm run preview`              | Serves the built `dist/` locally                                                                                                    |
+| `npm run check`                | Astro and TypeScript diagnostics in strict mode                                                                                     |
+| `npm run check:links`          | Verifies internal links, anchors and external URLs in `dist/`                                                                       |
+| `npm run check:links:internal` | Internal links and anchors only, no network access                                                                                  |
+| `npm run check:html`           | Structural checks on the built pages: titles, descriptions, canonical links, one `h1`, unique ids, image alt text, JSON-LD, sitemap |
+| `npm run verify`               | `check` + `build` + `check:html` + `check:links`, the full local gate                                                               |
+| `npm run format`               | Prettier over the repository                                                                                                        |
+| `npm run format:check`         | Prettier in check mode                                                                                                              |
+
+### Windows notes
+
+PowerShell may block `npm.ps1` through the execution policy. Use `npm.cmd` instead:
+
+```powershell
+npm.cmd run dev
+```
+
+Keep the npm cache and temporary files inside the repository, per `AGENTS.md`:
+
+```powershell
+$env:npm_config_cache = "$PWD\.cache\npm"
+$env:TMP = "$PWD\.tmp"
+$env:TEMP = "$PWD\.tmp"
+```
+
+Both directories are ignored by git.
+
+## Repository structure
+
+```text
+.
+├─ .github/workflows/deploy.yml   verify, build and deploy jobs
+├─ docs/
+│  ├─ FACTS.md                    canonical facts, corrections, privacy rules
+│  ├─ ROADMAP.md                  phases, status, definition of done
+│  └─ SPEC.md                     full technical specification
+├─ public/
+│  ├─ cv/batyr-nuriev-cv.pdf      generated two-page CV
+│  ├─ og/og.png                   generated 1200 × 630 social preview
+│  ├─ favicon.svg
+│  └─ robots.txt
+├─ scripts/
+│  ├─ check-html.mjs              structural checks on the built pages
+│  ├─ check-links.mjs             link, anchor and external URL checker
+│  └─ og.html                     source template for the Open Graph image
+├─ src/
+│  ├─ assets/portrait.jpg         portrait used on the home and about pages
+│  ├─ assets/work/                optimised case-study screenshots
+│  ├─ components/                 Header, Footer, SectionHeading, Metric, ProjectCard,
+│  │                              PublicationItem, CredentialCard, ArtifactRow, Tag
+│  ├─ content/                    YAML collections (see below)
+│  ├─ data/profile.ts             name, role, positioning, contacts, languages
+│  ├─ data/skills.ts              skill groups and research areas
+│  ├─ data/workImages.ts          maps media ids in YAML to imported image files
+│  ├─ i18n/en.ts                  every UI string
+│  ├─ i18n/index.ts               locale list, dictionary lookup, path helper
+│  ├─ layouts/BaseLayout.astro    metadata, JSON-LD, theme bootstrap, copy handler
+│  ├─ lib/citations.ts            APA, GOST and BibTeX generation
+│  ├─ lib/dates.ts                date range formatting
+│  ├─ lib/meta.ts                 page title helper
+│  ├─ pages/                      routes
+│  └─ styles/global.css           design tokens, layout, components, print styles
+├─ astro.config.mjs               site URL, trailing slashes, i18n, sitemap
+├─ package.json                   scripts, dependencies, Node 22 engine
+├─ src/content.config.ts          Zod schemas for every collection
+└─ tsconfig.json                  strict TypeScript
+```
+
+## Routes
+
+| Route           | Purpose                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `/`             | Hero, key metrics, three selected projects, research areas, recent publications, about teaser, contact                 |
+| `/work/`        | All projects with client-side domain filters and an "Other projects" list                                              |
+| `/work/<slug>/` | Case study: cover screenshot, problem, approach, key decisions, outcomes, next steps, stack, artifacts                 |
+| `/research/`    | Research statement, areas, filtered publications with abstracts and citations, software registration, events, profiles |
+| `/startup/`     | Ufa Air Digital Twin: problem, product, grant facts, role, milestones, roadmap, links                                  |
+| `/about/`       | Bio, education timeline, languages, working style, location, skills                                                    |
+| `/recognition/` | Degrees, diplomas, certificates, awards, grants, olympiads with verification links                                     |
+| `/cv/`          | Printable CV; the same content as the PDF                                                                              |
+| `/404.html`     | Not found page                                                                                                         |
+
+All routes use trailing slashes (`trailingSlash: 'always'`). Case studies are generated from
+the `projects` collection through `getStaticPaths()`, so adding a project creates its page.
+
+## Content model
+
+Collections are YAML files loaded with Astro's `file()` loader and validated by Zod in
+`src/content.config.ts`. A schema violation fails the build.
+
+| File                            | Collection     | Entries | Key fields                                                                                                                                                                        |
+| ------------------------------- | -------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/content/projects.yaml`     | `projects`     | 8       | title, tagline, role, period, status, domains, stack, links, summary, problem, approach, decisions, outcomes, next, media, featured, order, relatedPublication, relatedCredential |
+| `src/content/publications.yaml` | `publications` | 6       | title, titleEn, authors, venue, kind (`journal`/`conference`/`software`), year, pages, doi, elibraryId, url, language, abstract                                                   |
+| `src/content/credentials.yaml`  | `credentials`  | 7       | title, issuer, year, kind (`degree`/`diploma`/`certificate`/`award`/`grant`/`olympiad`), verifyUrl, note                                                                          |
+| `src/content/events.yaml`       | `events`       | 9       | name, city, country, start, end, kind, role, url                                                                                                                                  |
+| `src/content/education.yaml`    | `education`    | 5       | institution, degree, program, years, result, thesis, note                                                                                                                         |
+
+Profile-level data lives in `src/data/profile.ts` and `src/data/skills.ts` because it is used
+by several pages at once.
+
+### Content rules
+
+These rules come from `docs/FACTS.md` and are not negotiable:
+
+- Six publications (three journal, three conference) plus **one software registration**
+  (RU 2025684125). The registration is **not** a patent, and the word "patent" must not
+  appear on the site.
+- The Student Startup grant is a **funded place on the reserve list**, top 21% of 12,600
+  applications. Never imply first place or "winner".
+- CellHunter uses Cellpose 3.0.7. YOLO is experimental and does not detect cells with stock
+  weights.
+- Documents appear as names with verification links. No scans, no phone number, no postal
+  address, no identity data.
+- One canonical email only: `bat20039@gmail.com`. The legacy address is private.
+- The flagship set is six projects, including TTS Postcard. BLZ is the owner's own project,
+  published under the BlizzardBrotherhood alias.
+- Company naming: `ООО «БИИКС» (BeeX)` on first mention, then `BeeX`. Never publish company
+  registration numbers or the registered address.
+- Case-study screenshots come from `main_projects/` and are copied into `src/assets/work/`.
+  Alt text and captions are content and live in `projects.yaml`; the file map is
+  `src/data/workImages.ts`.
+
+When a fact changes, update `docs/FACTS.md` first, then the content file.
+
+## Design system
+
+"Scientific journal meets engineering blueprint": warm paper background, serif display type,
+teal accent, hairline rules, numbered section headings and monospaced metadata.
+
+- Fonts are self-hosted through Fontsource: Inter (sans), Source Serif 4 (display),
+  JetBrains Mono (metadata). No external font requests.
+- Light and dark themes are driven by `data-theme` on `<html>`; the choice is stored in
+  `localStorage` and applied before first paint to avoid a flash.
+- Tokens, components and print rules live in a single `src/styles/global.css`.
+- Motion is minimal and respects `prefers-reduced-motion`.
+- No UI framework: the only JavaScript is a theme toggle, mobile menu, project and
+  publication filters, citation copy and the print button.
+
+## Internationalization
+
+English is served at the root. Astro i18n is already configured for `en`, `ru`, `sr`, `de`
+and `ba` with `prefixDefaultLocale: false`, so a future locale will live under `/<locale>/`.
+
+- All UI copy is in `src/i18n/en.ts`. Components import the dictionary directly; there are no
+  hardcoded interface strings left in templates.
+- `src/i18n/index.ts` lists locales, exposes `useTranslations()` and `localizedPath()`.
+- `BaseLayout` emits `lang` and `hreflang` alternates; the canonical URL is locale-aware.
+- Content stays in single-locale YAML for now. Adding a locale means adding a dictionary and,
+  when long-form content is translated, a locale-aware content loader.
+
+The five-language rollout is Phase 7 in `docs/ROADMAP.md` and is mandatory.
+
+## SEO and metadata
+
+- Unique `<title>` and description per page through `BaseLayout`.
+- Canonical URL on every page, `hreflang` alternates, `og:url`, `og:image` with dimensions,
+  `og:locale`, Twitter `summary_large_image`.
+- JSON-LD `Person` with name, role, location, email, languages and profile links.
+- `sitemap-index.xml` generated by `@astrojs/sitemap`; `robots.txt` points at it.
+- `noindex` is applied to the 404 page.
+- Social preview image: `public/og/og.png`, 1200 × 630.
+
+## Accessibility and performance
+
+Verified with Lighthouse against the production preview. All 16 built pages were audited,
+including every case study and the 404 page; the table lists one row per page type.
+
+| Page        | Accessibility | Best practices | SEO |
+| ----------- | ------------- | -------------- | --- |
+| Home        | 100           | 100            | 100 |
+| Work        | 100           | 100            | 100 |
+| Case study  | 100           | 100            | 100 |
+| Research    | 100           | 100            | 100 |
+| Startup     | 100           | 100            | 100 |
+| About       | 100           | 100            | 100 |
+| Recognition | 100           | 100            | 100 |
+| CV          | 100           | 100            | 100 |
+
+Implementation notes:
+
+- Skip link, one `<main>`, semantic landmarks, sequential headings (`h1` → `h2` → `h3`).
+- The brand link has a visible text label, so its accessible name matches the visible text.
+- Filter buttons use `aria-pressed`; the mobile menu is a native `<details>` element.
+- Touch targets are at least 24 px; focus states are always visible.
+- Contrast meets 4.5:1 for body text in both themes.
+- The portrait has descriptive alt text; decorative icons are `aria-hidden`.
+- Images are served as WebP with width descriptors; the hero image is eager, others lazy.
+- No render-blocking third-party requests; fonts are self-hosted through Fontsource and served
+  with `font-display: swap`.
+- Performance was not benchmarked in this pass; the in-app Lighthouse tool audits
+  accessibility, best practices and SEO only.
+
+## CV PDF
+
+`public/cv/batyr-nuriev-cv.pdf` is generated from the `/cv/` page with the print stylesheet in
+`src/styles/global.css`. The document is designed for exactly two A4 pages and contains a
+selectable text layer (ToUnicode maps are embedded), so ATS parsers can read it.
+
+Regenerate after any CV content change:
+
+```bash
+npm run build
+npm run preview
+msedge --headless=new --disable-gpu --no-pdf-header-footer \
+  --print-to-pdf=public/cv/batyr-nuriev-cv.pdf http://localhost:4321/cv/
+```
+
+On Windows the browser binary is usually at
+`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`.
+
+Keep the output at two pages with no clipped text. If the layout grows, tighten the print
+block (font size, section spacing, `@page` margins) rather than deleting content.
+
+## Social preview image
+
+`public/og/og.png` is a 1200 × 630 screenshot of `scripts/og.html`:
+
+```bash
+msedge --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+  --window-size=1200,630 --screenshot=public/og/og.png scripts/og.html
+```
+
+The template uses Georgia and Courier New so it can be reproduced on any machine without
+the project fonts.
+
+## Verification
+
+Run the full local gate:
+
+```bash
+npm run verify
+```
+
+This checks types and templates, builds all pages, verifies the HTML structure of every
+generated page and then checks links in `dist/`: internal targets, `id` anchors and external
+URLs. The checker reads `base` from `astro.config.mjs` and strips it before resolving an
+internal link to a file in `dist/`. Own-origin URLs that are not live yet are reported as
+pending instead of failing.
+
+The external check knows three special cases:
+
+- LinkedIn answers automated requests with HTTP 999. It is reported as blocked and checked by
+  hand.
+- `elibrary.ru` throttles bots. Its URLs are fetched one by one with a longer timeout and one
+  retry; a host that still never answers is reported as unverified, not broken.
+- Hosts, timeouts and retries live in `HOST_RULES` in `scripts/check-links.mjs`.
+
+Additional manual checks used for v1:
+
+- Lighthouse on the production preview for every page listed above.
+- Visual review at 1440 px and 500 px widths.
+- CV PDF: page count, file size and text layer.
+- PNG dimensions of `public/og/og.png`.
+- Privacy review: no scans, phone number, address or identity data in tracked files.
+
+## Deployment
+
+The workflow `.github/workflows/deploy.yml` has two stages. The `verify` job installs
+dependencies with `npm ci` and runs type checks, the build, the HTML check and the link
+check. The `build` job then builds with `withastro/action@v3` on Node 22, and
+`actions/deploy-pages@v4` publishes the artifact.
+
+The repository is a GitHub Pages project site: `bat801/bat801` is served from
+`https://bat801.github.io/bat801/`. That is why `astro.config.mjs` sets `base: '/bat801'` and
+every internal link goes through `withBase()` in `src/lib/paths.ts`. The build still writes the
+site root to `dist/`; GitHub Pages adds the `/bat801` prefix.
+
+First deploy:
+
+1. The repository `bat801/bat801` already exists and the profile `README.md` lives in it.
+2. Push `main`.
+3. In **Settings → Pages**, set **Source** to **GitHub Actions**.
+4. Run the workflow, or push again; the site appears at `https://bat801.github.io/bat801/`.
+
+If the site ever moves to the root domain (a repository named `bat801.github.io`), set
+`base: '/'` in `astro.config.mjs`, point the `Sitemap:` line in `public/robots.txt` at the new
+sitemap URL, and update the links in `SITE.md`, `AGENTS.md` and `docs/`.
+
+No custom domain or server runtime is required. `trailingSlash: 'always'` matches GitHub Pages
+directory URLs.
+
+If the site moves to a custom domain, update `site` in `astro.config.mjs` and the URLs in
+`src/data/profile.ts`, `scripts/og.html` and this document.
+
+## Troubleshooting
+
+| Symptom                                           | Fix                                                               |
+| ------------------------------------------------- | ----------------------------------------------------------------- |
+| `npm.ps1 cannot be loaded`                        | Use `npm.cmd` on Windows                                          |
+| `Another astro preview server is already running` | `npx astro preview stop` or `npx astro preview --force`           |
+| Preview serves old pages                          | `npm run build` again; preview reads `dist/` from disk            |
+| Build fails on a content entry                    | Read the Zod message; the field and file are named in the error   |
+| CV PDF spills to three pages                      | Tighten the `@media print` block in `global.css`, then regenerate |
+| OG image is 1200 × 630 but blurry                 | Add `--force-device-scale-factor=1` and re-render                 |
+| External link check times out                     | Re-run; `elibrary.ru` is slow by design and is retried once       |
+
+## Conventions
+
+- Repository artifacts are in English: code, comments, docs, commit messages, UI copy.
+  Conversation with the owner is in Russian.
+- Work only inside this repository; caches and temporary files stay in `.cache/` and `.tmp/`.
+- Never commit the parent materials (`articles/`, `main_projects/`, `other_documents/`,
+  scans, personal documents).
+- Static site only: no server, no database, no secrets.
+- Keep UI strings in `src/i18n/en.ts`; do not hardcode interface copy in templates.
+- Keep `docs/FACTS.md` in sync with every public claim.
+
+## Documentation
+
+| File              | Purpose                                               |
+| ----------------- | ----------------------------------------------------- |
+| `README.md`       | Profile page shown on GitHub; not part of the site    |
+| `AGENTS.md`       | Short rules for AI agents working in the repository   |
+| `docs/SPEC.md`    | Full technical specification and acceptance checklist |
+| `docs/ROADMAP.md` | Phases, current status, estimates, definition of done |
+| `docs/FACTS.md`   | Canonical facts, corrections and privacy rules        |
+
+## Open content items
+
+Tracked in `docs/FACTS.md` section 13. These need an owner decision:
+
+1. ORCID iD and Google Scholar profile.
+2. Availability wording: keep the current sentence or make it more specific.
+3. Exact years for the school awards and the undated events.
+4. Public verification link for the grant, if one appears later.
+5. Custom domain and custom email.
+6. Screenshots for BARS, Fenrir and Dino.
