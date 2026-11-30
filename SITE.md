@@ -85,6 +85,9 @@ Both directories are ignored by git.
 
 ```text
 .
+├─ README.md                      GitHub profile page, maintained separately
+├─ SITE.md                        this document
+├─ AGENTS.md                      repository rules
 ├─ .github/workflows/deploy.yml   verify, build and deploy jobs
 ├─ docs/
 │  ├─ FACTS.md                    canonical facts, corrections, privacy rules
