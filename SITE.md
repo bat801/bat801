@@ -8,8 +8,8 @@ projects as case studies, the research record, the startup and grant, a printabl
 grouped list of credentials. English is the only interface language in v1; the code base is
 prepared for five locales.
 
-- Production URL: <https://bat801.github.io/bat801/> (after the first deploy)
-- Status: English v1 implemented and verified locally; repository not pushed yet
+- Production URL: <https://bat801.github.io/bat801/> (live)
+- Status: English v1 deployed and verified live
 - Content source of truth: [`docs/FACTS.md`](docs/FACTS.md)
 - The repository root also holds the profile `README.md` shown on the GitHub profile page; this
   document covers the site itself.
@@ -24,7 +24,7 @@ prepared for five locales.
 | Accessibility | Lighthouse 100 on every audited page (desktop, production preview)                               |
 | SEO           | Canonical URLs, Open Graph, Twitter cards, JSON-LD `Person`, sitemap, robots.txt                 |
 | CV            | Two-page A4 PDF with a selectable text layer at `public/cv/batyr-nuriev-cv.pdf`                  |
-| Deployment    | GitHub Actions workflow ready; Pages not enabled yet                                             |
+| Deployment    | Deployed with GitHub Actions; Pages source is GitHub Actions                                     |
 | Languages     | English only; dictionaries, i18n config and locale helpers in place                              |
 
 ## Requirements
@@ -295,7 +295,7 @@ This checks types and templates, builds all pages, verifies the HTML structure o
 generated page and then checks links in `dist/`: internal targets, `id` anchors and external
 URLs. The checker reads `base` from `astro.config.mjs` and strips it before resolving an
 internal link to a file in `dist/`. Own-origin URLs that are not live yet are reported as
-pending instead of failing.
+pending instead of failing; once deployed, the check runs with 0 broken and 0 pending.
 
 The external check knows three special cases:
 
@@ -325,12 +325,15 @@ The repository is a GitHub Pages project site: `bat801/bat801` is served from
 every internal link goes through `withBase()` in `src/lib/paths.ts`. The build still writes the
 site root to `dist/`; GitHub Pages adds the `/bat801` prefix.
 
-First deploy:
+First deploy (done):
 
 1. The repository `bat801/bat801` already exists and the profile `README.md` lives in it.
 2. Push `main`.
 3. In **Settings → Pages**, set **Source** to **GitHub Actions**.
 4. Run the workflow, or push again; the site appears at `https://bat801.github.io/bat801/`.
+
+Deploying changes: commit to `main` and push. The `verify` job gates the deploy, and
+`actions/deploy-pages@v4` publishes the new build.
 
 If the site ever moves to the root domain (a repository named `bat801.github.io`), set
 `base: '/'` in `astro.config.mjs`, point the `Sitemap:` line in `public/robots.txt` at the new

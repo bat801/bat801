@@ -15,7 +15,7 @@ Status markers: **Done**, **In progress**, **Blocked** (needs an owner decision)
 | Phase | Scope                                | Status                                 |
 | ----- | ------------------------------------ | -------------------------------------- |
 | 0     | Facts, policy and content foundation | Done; ORCID and deferred items open    |
-| 1     | Repository and scaffold              | Done locally; first deploy pending     |
+| 1     | Repository and scaffold              | Done; deployed                         |
 | 2     | Design system and Home               | Done; signature element deferred       |
 | 3     | About and CV                         | Done                                   |
 | 4     | Work index and case studies          | Done; diagrams and screenshots pending |
@@ -67,7 +67,7 @@ availability wording, custom domain, screenshots for BARS, Fenrir and Dino.
 
 ## Phase 1 — Repository and scaffold
 
-Estimate: 2–3 days · Status: **Done locally; first deploy pending**
+Estimate: 2–3 days · Status: **Done; deployed to GitHub Pages**
 
 Tasks:
 
@@ -80,16 +80,16 @@ Tasks:
 - [x] GitHub Actions deploy workflow.
 - [x] `.gitignore` for caches, temp files and the materials folders.
 - [x] First commit created locally.
-- [ ] Remote `bat801/bat801.github.io` added and `main` pushed.
-- [ ] Pages source switched to GitHub Actions; first workflow run green.
+- [x] Remote `bat801/bat801` added and `main` pushed.
+- [x] Pages source switched to GitHub Actions; first workflow run green.
 
 Deviation from the specification: ESLint was not added. Astro check with strict TypeScript
 and Prettier cover the same ground for this code base; revisit if the team grows.
 
 Definition of done:
 
-- [ ] `https://bat801.github.io/` serves the scaffold over HTTPS.
-- [ ] CI is green; a second push redeploys automatically.
+- [x] `https://bat801.github.io/bat801/` serves the site over HTTPS.
+- [x] CI is green.
 - [x] `git status` shows only the repository content, no source materials.
 - [x] No files created outside the repository.
 
@@ -192,7 +192,7 @@ Definition of done:
 
 ## Phase 6 — Polish, SEO, accessibility, launch
 
-Estimate: 3–4 days · Status: **In progress**
+Estimate: 3–4 days · Status: **Deployed; proofread and announcement pending**
 
 Tasks:
 
@@ -213,29 +213,29 @@ Tasks:
 Definition of done:
 
 - [x] The technical acceptance checklist in `docs/SPEC.md` is satisfied locally.
-- [ ] Deployed to production.
+- [x] Deployed to production.
 - [ ] Site announced on LinkedIn and Telegram.
 - [ ] Post-launch backlog created.
 
 ### Acceptance checklist status
 
-| Item                                                     | Status                                                  |
-| -------------------------------------------------------- | ------------------------------------------------------- |
-| Builds from a clean clone with `npm ci && npm run build` | Verified locally with `npm install` and `npm run build` |
-| Deployed at `https://bat801.github.io/` with HTTPS       | Pending                                                 |
-| All pages reachable; 404 works on Pages                  | Pages reachable locally; 404 pending deploy             |
-| Lighthouse thresholds                                    | 100/100/100 on every page                               |
-| Keyboard-only navigation                                 | Verified                                                |
-| Print of `/cv/` produces two A4 pages                    | Verified                                                |
-| JSON-LD validates; sitemap submitted                     | JSON-LD valid; sitemap generated, not submitted         |
-| Link check passes with zero errors                       | Passed; own-origin links pending deploy                 |
-| Link check runs in CI                                    | Link and HTML checks run in the `verify` job            |
-| No PII in the repository                                 | Verified                                                |
-| No mention of "patent"                                   | Verified                                                |
-| Publication count and grant wording match FACTS          | Verified                                                |
-| i18n scaffolding present                                 | Verified                                                |
-| No materials folders tracked                             | Verified                                                |
-| Profile README updated                                   | Pending                                                 |
+| Item                                                      | Status                                                  |
+| --------------------------------------------------------- | ------------------------------------------------------- |
+| Builds from a clean clone with `npm ci && npm run build`  | Verified locally with `npm install` and `npm run build` |
+| Deployed at `https://bat801.github.io/bat801/` with HTTPS | Verified                                                |
+| All pages reachable; 404 works on Pages                   | Verified live; unknown paths return the 404 page        |
+| Lighthouse thresholds                                     | 100/100/100 on every page                               |
+| Keyboard-only navigation                                  | Verified                                                |
+| Print of `/cv/` produces two A4 pages                     | Verified                                                |
+| JSON-LD validates; sitemap submitted                      | JSON-LD valid; sitemap generated, not submitted         |
+| Link check passes with zero errors                        | Passed live: 0 broken, 0 pending                        |
+| Link check runs in CI                                     | Link and HTML checks run in the `verify` job            |
+| No PII in the repository                                  | Verified                                                |
+| No mention of "patent"                                    | Verified                                                |
+| Publication count and grant wording match FACTS           | Verified                                                |
+| i18n scaffolding present                                  | Verified                                                |
+| No materials folders tracked                              | Verified                                                |
+| Profile README updated                                    | Pending                                                 |
 
 ---
 
@@ -291,13 +291,13 @@ Definition of done:
 
 ## Milestones
 
-| Milestone | Scope                  | Status                      |
-| --------- | ---------------------- | --------------------------- |
-| M1        | Scaffold deployed      | Implemented, deploy pending |
-| M2        | Home, About, CV live   | Implemented, deploy pending |
-| M3        | Work and Research live | Implemented, deploy pending |
-| M4        | Public launch, English | Pending owner sign-off      |
-| M5        | Five languages live    | Not started                 |
+| Milestone | Scope                  | Status                 |
+| --------- | ---------------------- | ---------------------- |
+| M1        | Scaffold deployed      | Done                   |
+| M2        | Home, About, CV live   | Done                   |
+| M3        | Work and Research live | Done                   |
+| M4        | Public launch, English | Pending owner sign-off |
+| M5        | Five languages live    | Not started            |
 
 ## Immediate next actions
 

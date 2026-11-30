@@ -464,7 +464,7 @@ the prefix before resolving files in `dist/`.
 ## 11. Acceptance checklist
 
 - [ ] Site builds from a clean clone with `npm ci && npm run build`.
-- [ ] Deployed at `https://bat801.github.io/bat801/` with HTTPS.
+- [x] Deployed at `https://bat801.github.io/bat801/` with HTTPS.
 - [ ] All pages reachable; 404 page works on Pages.
 - [ ] Lighthouse thresholds met on mobile and desktop.
 - [ ] Keyboard-only navigation completes every flow.
