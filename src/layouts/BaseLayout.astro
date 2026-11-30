@@ -14,12 +14,13 @@ interface Props {
   description: string;
   ogType?: 'website' | 'article' | 'profile';
   noindex?: boolean;
+  canonicalPath?: string;
 }
 
-const { title, description, ogType = 'website', noindex = false } = Astro.props;
+const { title, description, ogType = 'website', noindex = false, canonicalPath } = Astro.props;
 
 const site = Astro.site ?? new URL('https://bat801.github.io/');
-const canonical = new URL(Astro.url.pathname, site);
+const canonical = new URL(canonicalPath ? withBase(canonicalPath) : Astro.url.pathname, site);
 const ogImage = new URL(withBase('/og/og.png'), site);
 const siteRoot = new URL(withBase('/'), site).href;
 const ogLocale = 'en_US';

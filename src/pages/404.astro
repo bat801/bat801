@@ -5,7 +5,12 @@ import { pageTitle } from '../lib/meta';
 import { withBase } from '../lib/paths';
 ---
 
-<BaseLayout title={pageTitle(en.notFound.title)} description={en.notFound.text} noindex>
+<BaseLayout
+  title={pageTitle(en.notFound.title)}
+  description={en.notFound.text}
+  noindex
+  canonicalPath="/"
+>
   <div class="container not-found">
     <p class="eyebrow">404</p>
     <h1>{en.notFound.title}</h1>
