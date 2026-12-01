@@ -339,14 +339,15 @@ are reported as pending instead of failing; once deployed, the check runs with 0
 0 pending. After the multilingual deploy it reported 76 pages, 82 internal targets, 97
 external links, 0 broken, 0 missing anchors, 0 unverified and 0 pending.
 
-The external check knows four special cases:
+The external check knows five special cases:
 
-- LinkedIn answers automated requests with HTTP 999. It is reported as blocked and checked by
-  hand.
+- LinkedIn answers automated requests with HTTP 999, or 429 when it rate-limits. It is reported
+  as blocked or unverified and checked by hand.
 - `elibrary.ru` throttles bots. Its URLs are fetched one by one with a longer timeout and one
   retry; a host that still never answers is reported as unverified, not broken.
-- Throttling answers (429 and 5xx) are retried once before they count, because a busy host
-  broke one CI run on an otherwise healthy link.
+- Throttling answers (429 and 5xx) are retried once before they count. A persistent 429 is
+  reported as unverified, because it describes the checker rather than the target; a
+  persistent 5xx is a real failure.
 - Inside GitHub Actions every broken or unverified link also becomes a run annotation, since
   the raw step log is not reachable without an account. Hosts, timeouts and retries live in
   `HOST_RULES` in `scripts/check-links.mjs`.

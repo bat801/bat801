@@ -186,6 +186,12 @@ async function checkUrl(url) {
         return;
       }
       if (isTransientStatus(response.status) && attempt < attempts) continue;
+      // 429 says the host limited the checker, not that the link is wrong, so it never fails
+      // the build; 5xx does, because the target itself is broken.
+      if (response.status === 429) {
+        unverified.push(`${response.status} ${url} (rate limited)`);
+        return;
+      }
       failures.push(`${response.status} ${url}`);
       return;
     } catch (error) {
