@@ -10,8 +10,8 @@
 | Live URL   | <https://bat801.github.io/bat801/>               |
 | Languages  | Five: English, Russian, Serbian, German, Bashkir |
 
-> **Implementation status (v1).** The English site is deployed and verified; the five-language
-> rollout is implemented and verified locally. See `SITE.md` for commands and
+> **Implementation status (v1.2).** The English site is deployed and verified; the five-language
+> rollout is deployed and verified live. See `SITE.md` for commands and
 > `docs/ROADMAP.md` for phase status. Where the build differs from this specification,
 > `SITE.md` is authoritative:
 >
@@ -489,7 +489,7 @@ the prefix before resolving files in `dist/`.
 - [ ] No mention of "patent" for the software registration.
 - [ ] Publication count and grant wording match `docs/FACTS.md`.
 - [x] i18n scaffolding present: strings in `src/i18n/en.ts`, locale-aware links.
-- [x] Five locale routes built and checked; sitemap lists every locale with alternates.
+- [x] Five locale routes deployed and verified live; sitemap lists every locale with alternates.
 - [ ] No files from the materials folders are tracked by git.
 - [ ] Profile README updated with the portfolio URL.
 

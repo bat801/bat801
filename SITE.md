@@ -10,7 +10,7 @@ Serbian, German and Bashkir — with English at the root and every other locale 
 `/<locale>/`.
 
 - Production URL: <https://bat801.github.io/bat801/> (live)
-- Status: English v1 live; five locales implemented and verified locally
+- Status: five languages deployed and verified live at the production URL
 - Content source of truth: [`docs/FACTS.md`](docs/FACTS.md)
 - The repository root also holds the profile `README.md` shown on the GitHub profile page; this
   document covers the site itself.
@@ -330,15 +330,20 @@ structure of every generated page and then checks links in `dist/`: internal tar
 anchors and external URLs. The checker reads `base` from `astro.config.mjs` and strips it
 before resolving an internal link to a file in `dist/`. Own-origin URLs that are not live yet
 are reported as pending instead of failing; once deployed, the check runs with 0 broken and
-0 pending.
+0 pending. After the multilingual deploy it reported 76 pages, 82 internal targets, 97
+external links, 0 broken, 0 missing anchors, 0 unverified and 0 pending.
 
-The external check knows three special cases:
+The external check knows four special cases:
 
 - LinkedIn answers automated requests with HTTP 999. It is reported as blocked and checked by
   hand.
 - `elibrary.ru` throttles bots. Its URLs are fetched one by one with a longer timeout and one
   retry; a host that still never answers is reported as unverified, not broken.
-- Hosts, timeouts and retries live in `HOST_RULES` in `scripts/check-links.mjs`.
+- Throttling answers (429 and 5xx) are retried once before they count, because a busy host
+  broke one CI run on an otherwise healthy link.
+- Inside GitHub Actions every broken or unverified link also becomes a run annotation, since
+  the raw step log is not reachable without an account. Hosts, timeouts and retries live in
+  `HOST_RULES` in `scripts/check-links.mjs`.
 
 Additional manual checks used for v1:
 
