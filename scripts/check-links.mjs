@@ -10,7 +10,8 @@
 //
 // Links to the production origin (https://bat801.github.io) and to the repository that has
 // not been created yet are treated as pending: they are reported but do not fail the check.
-// Hosts in HOST_RULES that never answer are reported as unverified rather than broken.
+// Hosts in HOST_RULES that never answer are reported as unverified rather than broken, and
+// throttling answers (429 and 5xx) are retried once before they count.
 
 import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -60,6 +61,13 @@ function isBotBlocked(url, status) {
     return false;
   }
   return false;
+}
+
+// On CI the raw step log is not reachable without an account, so failures are surfaced as
+// annotations on the run summary as well.
+function annotate(level, message) {
+  if (process.env.GITHUB_ACTIONS !== 'true') return;
+  console.log(`::${level}::${String(message).replace(/\r?\n/g, ' ')}`);
 }
 
 const dist = path.resolve('dist');
@@ -145,9 +153,15 @@ function hostRule(url) {
   }
 }
 
+// Throttling answers are retried before they count as a failure, so a busy host does not
+// break the build. 4xx answers other than 403 and 429 are final: the link is wrong.
+function isTransientStatus(status) {
+  return status === 429 || status >= 500;
+}
+
 async function checkUrl(url) {
   const rule = hostRule(url);
-  const attempts = 1 + (rule.retries ?? 0);
+  const attempts = 1 + (rule.retries ?? 1);
   let lastError;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
@@ -167,13 +181,11 @@ async function checkUrl(url) {
       }
       // A throttling host may also answer 403, 429 or 5xx to bots. Only a real
       // "not found" answer proves the link is wrong.
-      if (
-        rule.throttled &&
-        (response.status === 403 || response.status === 429 || response.status >= 500)
-      ) {
+      if (rule.throttled && (response.status === 403 || isTransientStatus(response.status))) {
         unverified.push(`${response.status} ${url}`);
         return;
       }
+      if (isTransientStatus(response.status) && attempt < attempts) continue;
       failures.push(`${response.status} ${url}`);
       return;
     } catch (error) {
@@ -224,11 +236,15 @@ console.log(`Pending deploy:    ${INTERNAL_ONLY ? 'skipped' : pending.length}`);
 
 if (broken.length) console.log(`\nBroken internal links:\n${broken.join('\n')}`);
 if (missingAnchors.length) console.log(`\nMissing anchors:\n${missingAnchors.join('\n')}`);
-if (failures.length) console.log(`\nBroken external links:\n${failures.join('\n')}`);
+if (failures.length) {
+  console.log(`\nBroken external links:\n${failures.join('\n')}`);
+  for (const failure of failures) annotate('error', `Broken link: ${failure}`);
+}
 if (unverified.length) {
   console.log(
     `\nUnverified external links (host did not answer, check by hand):\n${unverified.join('\n')}`,
   );
+  for (const item of unverified) annotate('warning', `Unverified link: ${item}`);
 }
 if (pending.length) {
   console.log(
