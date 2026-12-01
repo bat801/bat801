@@ -2,43 +2,55 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import { en } from '../i18n/en';
+import { getDictionary, type Locale } from '../i18n';
 import { pageTitle } from '../lib/meta';
-import { withBase } from '../lib/paths';
+import { localeHref } from '../lib/paths';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const t = getDictionary(locale);
 
 const projects = await getCollection('projects');
 const project = projects.find((item) => item.id === 'ufa-air');
 const links = project?.data.links ?? {};
 ---
 
-<BaseLayout title={pageTitle(en.startup.title)} description={en.startup.intro}>
+<BaseLayout
+  title={pageTitle(t.startup.title)}
+  description={t.startup.intro}
+  locale={locale}
+  contentNote={false}
+>
   <header class="page-header">
     <div class="container">
-      <p class="eyebrow">{en.eyebrows.startup}</p>
-      <h1>{en.startup.productName}</h1>
-      <p>{en.startup.intro}</p>
+      <p class="eyebrow">{t.eyebrows.startup}</p>
+      <h1>{t.startup.productName}</h1>
+      <p>{t.startup.intro}</p>
     </div>
   </header>
 
   <section class="section">
     <div class="container split-section">
       <div>
-        <SectionHeading index="01" title={en.startup.problemTitle} />
-        <p>{en.startup.problemText}</p>
+        <SectionHeading index="01" title={t.startup.problemTitle} />
+        <p>{t.startup.problemText}</p>
       </div>
       <div>
-        <SectionHeading index="02" title={en.startup.productTitle} />
-        <p>{en.startup.productText}</p>
+        <SectionHeading index="02" title={t.startup.productTitle} />
+        <p>{t.startup.productText}</p>
       </div>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <SectionHeading index="03" title={en.startup.grantTitle} />
+      <SectionHeading index="03" title={t.startup.grantTitle} />
       <div class="facts-card">
         <dl class="facts-list">
-          {en.startup.grantItems.map((item) => {
+          {t.startup.grantItems.map((item) => {
             const [term, ...rest] = item.split(': ');
             return (
               <div>
@@ -49,31 +61,31 @@ const links = project?.data.links ?? {};
           })}
         </dl>
       </div>
-      <p class="fine-print">{en.startup.grantNote}</p>
+      <p class="fine-print">{t.startup.grantNote}</p>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <SectionHeading index="04" title={en.startup.roleTitle} />
-      <p class="lede">{en.startup.roleText}</p>
+      <SectionHeading index="04" title={t.startup.roleTitle} />
+      <p class="lede">{t.startup.roleText}</p>
     </div>
   </section>
 
   <section class="section">
     <div class="container split-section">
       <div>
-        <SectionHeading index="05" title={en.startup.milestonesTitle} />
+        <SectionHeading index="05" title={t.startup.milestonesTitle} />
         <ul class="timeline">
-          {en.startup.milestones.map((milestone) => (
+          {t.startup.milestones.map((milestone) => (
             <li>{milestone}</li>
           ))}
         </ul>
       </div>
       <div>
-        <SectionHeading index="06" title={en.startup.roadmapTitle} />
+        <SectionHeading index="06" title={t.startup.roadmapTitle} />
         <ul class="bullet-list">
-          {en.startup.roadmap.map((step) => (
+          {t.startup.roadmap.map((step) => (
             <li>{step}</li>
           ))}
         </ul>
@@ -84,22 +96,22 @@ const links = project?.data.links ?? {};
   <section class="section section--tight">
     <div class="container contact-strip">
       <div>
-        <h2>{en.startup.links}</h2>
-        <p>{en.startup.linksText}</p>
+        <h2>{t.startup.links}</h2>
+        <p>{t.startup.linksText}</p>
       </div>
       <div class="contact-actions">
         {links.demo && (
           <a class="btn" href={links.demo} rel="noopener" target="_blank">
-            {en.actions.demo}
+            {t.actions.demo}
           </a>
         )}
         {links.repo && (
           <a class="btn btn--ghost" href={links.repo} rel="noopener" target="_blank">
-            {en.actions.repo}
+            {t.actions.repo}
           </a>
         )}
-        <a class="btn btn--ghost" href={withBase('/research/#publications')}>
-          {en.research.publications}
+        <a class="btn btn--ghost" href={localeHref('/research/#publications', locale)}>
+          {t.research.publications}
         </a>
       </div>
     </div>

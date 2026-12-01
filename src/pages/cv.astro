@@ -3,9 +3,16 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { profile } from '../data/profile';
 import { skillGroups } from '../data/skills';
-import { en } from '../i18n/en';
+import { getDictionary, type Locale } from '../i18n';
 import { pageTitle } from '../lib/meta';
-import { withBase } from '../lib/paths';
+import { cvPdfPath, localeHref, withBase } from '../lib/paths';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const t = getDictionary(locale);
 
 const projects = (await getCollection('projects'))
   .filter((project) => project.data.featured)
@@ -19,18 +26,18 @@ const publications = (await getCollection('publications')).sort((a, b) => {
 });
 ---
 
-<BaseLayout title={pageTitle(en.cv.title)} description={en.cv.intro}>
+<BaseLayout title={pageTitle(t.cv.title)} description={t.cv.intro} locale={locale}>
   <div class="container">
     <div class="cv-actions no-print">
-      <a class="back-link" href={withBase('/')}>
-        ← {en.nav.home}
+      <a class="back-link" href={localeHref('/', locale)}>
+        ← {t.nav.home}
       </a>
       <div class="contact-actions">
-        <a class="btn btn--small btn--ghost" href={withBase('/cv/batyr-nuriev-cv.pdf')} download>
-          {en.actions.downloadPdf}
+        <a class="btn btn--small btn--ghost" href={withBase(cvPdfPath(locale))} download>
+          {t.actions.downloadPdf}
         </a>
         <button class="btn btn--small" type="button" data-print>
-          {en.actions.printCv}
+          {t.actions.printCv}
         </button>
       </div>
     </div>
@@ -38,7 +45,7 @@ const publications = (await getCollection('publications')).sort((a, b) => {
     <article class="cv">
       <header>
         <h1>{profile.name}</h1>
-        <p class="cv-role">{profile.role}</p>
+        <p class="cv-role">{t.profile.role}</p>
         <p class="cv-contact">
           {profile.location} · <a href={`mailto:${profile.email}`}>{profile.email}</a> ·
           <a href={profile.links.github}>github.com/bat801</a> ·
@@ -48,13 +55,13 @@ const publications = (await getCollection('publications')).sort((a, b) => {
       </header>
 
       <section class="cv-section">
-        <h2>{en.cv.summary}</h2>
-        <p>{profile.positioning}</p>
-        <p>{profile.availability}</p>
+        <h2>{t.cv.summary}</h2>
+        <p>{t.profile.positioning}</p>
+        <p>{t.profile.availability}</p>
       </section>
 
       <section class="cv-section">
-        <h2>{en.cv.experience}</h2>
+        <h2>{t.cv.experience}</h2>
         {projects.map((project) => (
           <div class="cv-item">
             <h3>
@@ -65,14 +72,14 @@ const publications = (await getCollection('publications')).sort((a, b) => {
             </p>
             <p>{project.data.summary}</p>
             <p>
-              {en.cv.stack}: {project.data.stack.join(', ')}
+              {t.cv.stack}: {project.data.stack.join(', ')}
             </p>
           </div>
         ))}
       </section>
 
       <section class="cv-section">
-        <h2>{en.cv.education}</h2>
+        <h2>{t.cv.education}</h2>
         {education.map((entry) => (
           <div class="cv-item">
             <h3>
@@ -87,7 +94,7 @@ const publications = (await getCollection('publications')).sort((a, b) => {
       </section>
 
       <section class="cv-section">
-        <h2>{en.cv.publications}</h2>
+        <h2>{t.cv.publications}</h2>
         {publications.map((publication) => (
           <div class="cv-item">
             <p>
@@ -101,7 +108,7 @@ const publications = (await getCollection('publications')).sort((a, b) => {
       </section>
 
       <section class="cv-section">
-        <h2>{en.cv.skills}</h2>
+        <h2>{t.cv.skills}</h2>
         <dl class="cv-skills">
           {skillGroups.map((group) => (
             <>
@@ -113,7 +120,7 @@ const publications = (await getCollection('publications')).sort((a, b) => {
       </section>
 
       <section class="cv-section">
-        <h2>{en.cv.languages}</h2>
+        <h2>{t.cv.languages}</h2>
         <dl class="cv-skills">
           {profile.languages.map((language) => (
             <>

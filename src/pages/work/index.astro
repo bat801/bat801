@@ -5,20 +5,27 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import ArtifactRow from '../../components/ArtifactRow.astro';
 import Tag from '../../components/Tag.astro';
-import { en } from '../../i18n/en';
+import { getDictionary, type Locale } from '../../i18n';
 import { pageTitle } from '../../lib/meta';
-import { withBase } from '../../lib/paths';
+import { localeHref } from '../../lib/paths';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const t = getDictionary(locale);
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const mainProjects = projects.filter((project) => project.data.featured);
 const otherProjects = projects.filter((project) => !project.data.featured);
 
 const filters = [
-  { id: 'all', label: en.work.all },
-  { id: 'ai', label: en.work.filters.ai },
-  { id: 'gis', label: en.work.filters.gis },
-  { id: 'dotnet', label: en.work.filters.dotnet },
-  { id: 'web', label: en.work.filters.web },
+  { id: 'all', label: t.work.all },
+  { id: 'ai', label: t.work.filters.ai },
+  { id: 'gis', label: t.work.filters.gis },
+  { id: 'dotnet', label: t.work.filters.dotnet },
+  { id: 'web', label: t.work.filters.web },
 ] as const;
 
 const filterMap: Record<string, string[]> = {
@@ -35,19 +42,19 @@ function matches(domains: string[], filter: string) {
 }
 ---
 
-<BaseLayout title={pageTitle(en.work.title)} description={en.work.intro}>
+<BaseLayout title={pageTitle(t.work.title)} description={t.work.intro} locale={locale}>
   <header class="page-header">
     <div class="container">
-      <p class="eyebrow">{en.eyebrows.portfolio}</p>
-      <h1>{en.work.title}</h1>
-      <p>{en.work.intro}</p>
+      <p class="eyebrow">{t.eyebrows.portfolio}</p>
+      <h1>{t.work.title}</h1>
+      <p>{t.work.intro}</p>
     </div>
   </header>
 
   <section class="section section--tight">
     <div class="container">
-      <SectionHeading index="01" title={en.home.selectedWork} />
-      <div class="work-filters" role="group" aria-label={en.a11y.filterProjects}>
+      <SectionHeading index="01" title={t.home.selectedWork} />
+      <div class="work-filters" role="group" aria-label={t.a11y.filterProjects}>
         {filters.map((filter) => (
           <button
             class="filter-btn"
@@ -70,26 +77,26 @@ function matches(domains: string[], filter: string) {
             data-match-dotnet={matches(project.data.domains, 'dotnet')}
             data-match-web={matches(project.data.domains, 'web')}
           >
-            <ProjectCard project={project} index={index + 1} />
+            <ProjectCard project={project} index={index + 1} locale={locale} />
           </div>
         ))}
       </div>
 
       <p class="filter-empty" data-filter-empty hidden>
-        {en.work.empty}
+        {t.work.empty}
       </p>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <SectionHeading index="02" title={en.work.other} intro={en.work.otherIntro} />
+      <SectionHeading index="02" title={t.work.other} intro={t.work.otherIntro} />
       <ul class="other-projects">
         {otherProjects.map((project) => (
           <li>
             <div class="other-project-head">
               <h3>
-                <a href={withBase(`/work/${project.id}/`)}>{project.data.title}</a>
+                <a href={localeHref(`/work/${project.id}/`, locale)}>{project.data.title}</a>
               </h3>
               <div class="project-tags">
                 {project.data.domains.map((domain) => (
@@ -98,7 +105,7 @@ function matches(domains: string[], filter: string) {
               </div>
             </div>
             <p>{project.data.tagline}</p>
-            <ArtifactRow links={project.data.links} />
+            <ArtifactRow links={project.data.links} locale={locale} />
           </li>
         ))}
       </ul>

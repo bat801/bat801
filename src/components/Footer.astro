@@ -1,9 +1,24 @@
 ---
 import { profile } from '../data/profile';
-import { en } from '../i18n/en';
-import { withBase } from '../lib/paths';
+import { getDictionary, type Locale } from '../i18n';
+import { localeHref } from '../lib/paths';
 
-const updated = new Intl.DateTimeFormat('en-GB', {
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const t = getDictionary(locale);
+
+const dateLocales: Record<Locale, string> = {
+  en: 'en-GB',
+  ru: 'ru-RU',
+  sr: 'sr-RS',
+  de: 'de-DE',
+  ba: 'ru-RU',
+};
+
+const updated = new Intl.DateTimeFormat(dateLocales[locale], {
   year: 'numeric',
   month: 'short',
   day: 'numeric',
@@ -17,12 +32,12 @@ const year = new Date().getFullYear();
     <div class="footer-grid">
       <div>
         <p class="footer-brand">{profile.name}</p>
-        <p class="footer-note">{en.footer.tagline}</p>
+        <p class="footer-note">{t.footer.tagline}</p>
         <p class="footer-note">{profile.location}</p>
       </div>
 
       <div class="footer-col">
-        <h2>{en.footer.contact}</h2>
+        <h2>{t.footer.contact}</h2>
         <a href={`mailto:${profile.email}`}>{profile.email}</a>
         <a href={profile.links.github} rel="me noopener" target="_blank">
           GitHub
@@ -36,22 +51,22 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="footer-col">
-        <h2>{en.footer.site}</h2>
-        <a href={withBase('/work/')}>{en.nav.work}</a>
-        <a href={withBase('/research/')}>{en.nav.research}</a>
-        <a href={withBase('/cv/')}>{en.nav.cv}</a>
+        <h2>{t.footer.site}</h2>
+        <a href={localeHref('/work/', locale)}>{t.nav.work}</a>
+        <a href={localeHref('/research/', locale)}>{t.nav.research}</a>
+        <a href={localeHref('/cv/', locale)}>{t.nav.cv}</a>
         <a href="https://github.com/bat801/bat801" rel="noopener" target="_blank">
-          {en.footer.source}
+          {t.footer.source}
         </a>
       </div>
     </div>
 
     <div class="footer-bottom">
       <span>
-        © {year} {profile.name}. {en.footer.rights}
+        © {year} {profile.name}. {t.footer.rights}
       </span>
       <span>
-        {en.footer.updated}: {updated}
+        {t.footer.updated}: {updated}
       </span>
     </div>
   </div>

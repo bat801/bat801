@@ -4,11 +4,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import PublicationItem from '../components/PublicationItem.astro';
 import CredentialCard from '../components/CredentialCard.astro';
-import { en } from '../i18n/en';
+import { getDictionary, type Locale } from '../i18n';
 import { pageTitle } from '../lib/meta';
 import { researchAreas } from '../data/skills';
 import { profile } from '../data/profile';
 import { formatDateRange } from '../lib/dates';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const t = getDictionary(locale);
 
 const publications = (await getCollection('publications')).sort((a, b) => {
   if (b.data.year !== a.data.year) return b.data.year - a.data.year;
@@ -26,19 +33,19 @@ const years = Array.from(new Set(publications.map((publication) => publication.d
 );
 ---
 
-<BaseLayout title={pageTitle(en.research.title)} description={en.research.intro}>
+<BaseLayout title={pageTitle(t.research.title)} description={t.research.intro} locale={locale}>
   <header class="page-header">
     <div class="container">
-      <p class="eyebrow">{en.eyebrows.rnd}</p>
-      <h1>{en.research.title}</h1>
-      <p>{en.research.intro}</p>
+      <p class="eyebrow">{t.eyebrows.rnd}</p>
+      <h1>{t.research.title}</h1>
+      <p>{t.research.intro}</p>
     </div>
   </header>
 
   <section class="section">
     <div class="container prose">
-      <SectionHeading index="01" title={en.research.statement} />
-      {en.research.statementText.map((paragraph) => (
+      <SectionHeading index="01" title={t.research.statement} />
+      {t.research.statementText.map((paragraph) => (
         <p>{paragraph}</p>
       ))}
     </div>
@@ -46,7 +53,7 @@ const years = Array.from(new Set(publications.map((publication) => publication.d
 
   <section class="section" id="areas">
     <div class="container">
-      <SectionHeading index="02" title={en.research.areas} />
+      <SectionHeading index="02" title={t.research.areas} />
       <ul class="chip-list">
         {researchAreas.map((area) => (
           <li>
@@ -61,23 +68,23 @@ const years = Array.from(new Set(publications.map((publication) => publication.d
     <div class="container">
       <SectionHeading
         index="03"
-        title={en.research.publications}
-        intro={en.research.publicationsIntro}
+        title={t.research.publications}
+        intro={t.research.publicationsIntro}
       />
 
-      <div class="work-filters" role="group" aria-label={en.a11y.filterPublications}>
+      <div class="work-filters" role="group" aria-label={t.a11y.filterPublications}>
         <button class="filter-btn" type="button" data-pub-kind="all" aria-pressed="true">
-          {en.research.all}
+          {t.research.all}
         </button>
         <button class="filter-btn" type="button" data-pub-kind="journal" aria-pressed="false">
-          {en.research.journal}
+          {t.research.journal}
         </button>
         <button class="filter-btn" type="button" data-pub-kind="conference" aria-pressed="false">
-          {en.research.conference}
+          {t.research.conference}
         </button>
         <span class="filter-divider" aria-hidden="true"></span>
         <button class="filter-btn" type="button" data-pub-year="all" aria-pressed="true">
-          {en.research.allYears}
+          {t.research.allYears}
         </button>
         {years.map((year) => (
           <button class="filter-btn" type="button" data-pub-year={year} aria-pressed="false">
@@ -89,7 +96,7 @@ const years = Array.from(new Set(publications.map((publication) => publication.d
       <div class="pub-list" data-pub-list>
         {publications.map((publication) => (
           <div class="pub-item" data-kind={publication.data.kind} data-year={publication.data.year}>
-            <PublicationItem publication={publication} />
+            <PublicationItem publication={publication} locale={locale} />
           </div>
         ))}
       </div>
@@ -98,11 +105,11 @@ const years = Array.from(new Set(publications.map((publication) => publication.d
 
   <section class="section">
     <div class="container">
-      <SectionHeading index="04" title={en.research.software} />
-      <p class="lede">{en.research.softwareText}</p>
+      <SectionHeading index="04" title={t.research.software} />
+      <p class="lede">{t.research.softwareText}</p>
       {software && (
         <div class="credential-grid">
-          <CredentialCard credential={software} />
+          <CredentialCard credential={software} locale={locale} />
         </div>
       )}
     </div>
@@ -110,7 +117,7 @@ const years = Array.from(new Set(publications.map((publication) => publication.d
 
   <section class="section">
     <div class="container">
-      <SectionHeading index="05" title={en.research.events} intro={en.research.eventsIntro} />
+      <SectionHeading index="05" title={t.research.events} intro={t.research.eventsIntro} />
       <ul class="timeline">
         {events.map((event) => (
           <li>
@@ -130,28 +137,28 @@ const years = Array.from(new Set(publications.map((publication) => publication.d
 
   <section class="section">
     <div class="container">
-      <SectionHeading index="06" title={en.research.links} intro={en.research.linksIntro} />
+      <SectionHeading index="06" title={t.research.links} intro={t.research.linksIntro} />
       <ul class="link-list">
         <li>
-          <span>{en.research.github}</span>
+          <span>{t.research.github}</span>
           <a href={profile.links.github} rel="me noopener" target="_blank">
             github.com/bat801
           </a>
         </li>
         <li>
-          <span>{en.research.linkedin}</span>
+          <span>{t.research.linkedin}</span>
           <a href={profile.links.linkedin} rel="me noopener" target="_blank">
             linkedin.com/in/батыр-нуриев-5ba552438
           </a>
         </li>
         <li>
-          <span>{en.research.elibrary}</span>
+          <span>{t.research.elibrary}</span>
           <a href="https://elibrary.ru/item.asp?id=75198538" rel="noopener" target="_blank">
-            {en.research.records}
+            {t.research.records}
           </a>
         </li>
         <li>
-          <span>{en.research.contact}</span>
+          <span>{t.research.contact}</span>
           <a href={`mailto:${profile.email}`}>{profile.email}</a>
         </li>
       </ul>

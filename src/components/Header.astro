@@ -1,17 +1,30 @@
 ---
-import { en } from '../i18n/en';
+import { getDictionary, languages, locales, type Locale } from '../i18n';
 import { profile } from '../data/profile';
-import { pagePath, withBase } from '../lib/paths';
+import { localeHref, pagePath, stripLocale } from '../lib/paths';
 
-const path = pagePath(Astro.url.pathname);
+interface Props {
+  locale?: Locale;
+  switchPath?: string;
+}
+
+const { locale = 'en', switchPath } = Astro.props;
+const t = getDictionary(locale);
+const path = switchPath ?? stripLocale(pagePath(Astro.url.pathname), locale);
 
 const items = [
-  { href: '/work/', label: en.nav.work },
-  { href: '/research/', label: en.nav.research },
-  { href: '/startup/', label: en.nav.startup },
-  { href: '/about/', label: en.nav.about },
-  { href: '/recognition/', label: en.nav.recognition },
+  { href: '/work/', label: t.nav.work },
+  { href: '/research/', label: t.nav.research },
+  { href: '/startup/', label: t.nav.startup },
+  { href: '/about/', label: t.nav.about },
+  { href: '/recognition/', label: t.nav.recognition },
 ] as const;
+
+const languageLinks = locales.map((code) => ({
+  code,
+  label: languages[code],
+  href: localeHref(path, code),
+}));
 
 function isActive(href: string) {
   return href === '/' ? path === '/' : path.startsWith(href);
@@ -20,27 +33,51 @@ function isActive(href: string) {
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href={withBase('/')}>
+    <a class="brand" href={localeHref('/', locale)}>
       <span class="brand-mark" aria-hidden="true">
         BN
       </span>
       <span class="brand-name">{profile.name}</span>
     </a>
 
-    <nav class="main-nav" aria-label={en.a11y.primaryNav}>
+    <nav class="main-nav" aria-label={t.a11y.primaryNav}>
       {items.map((item) => (
-        <a href={withBase(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>
+        <a
+          href={localeHref(item.href, locale)}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
           {item.label}
         </a>
       ))}
     </nav>
 
     <div class="header-actions">
+      <details class="lang-switch">
+        <summary>
+          <span class="visually-hidden">{t.a11y.languageSwitch}: </span>
+          <span class="lang-code">{locale.toUpperCase()}</span>
+          <span class="lang-current">{languages[locale]}</span>
+        </summary>
+        <nav class="lang-panel" aria-label={t.a11y.language}>
+          {languageLinks.map((link) => (
+            <a
+              href={link.href}
+              hreflang={link.code}
+              lang={link.code}
+              data-locale-link={link.code}
+              aria-current={link.code === locale ? 'true' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      </details>
+
       <button
         class="theme-toggle"
         type="button"
         data-theme-toggle
-        aria-label={en.a11y.themeToggle}
+        aria-label={t.a11y.themeToggle}
         aria-pressed="false"
       >
         <svg
@@ -66,17 +103,22 @@ function isActive(href: string) {
         </svg>
       </button>
 
-      <a class="btn btn--small" href={withBase('/cv/')}>
-        {en.nav.cv}
+      <a class="btn btn--small" href={localeHref('/cv/', locale)}>
+        {t.nav.cv}
       </a>
 
       <details class="mobile-menu">
-        <summary>{en.nav.menu}</summary>
-        <nav class="menu-panel" aria-label={en.a11y.mobileNav}>
+        <summary>{t.nav.menu}</summary>
+        <nav class="menu-panel" aria-label={t.a11y.mobileNav}>
           {items.map((item) => (
-            <a href={withBase(item.href)}>{item.label}</a>
+            <a
+              href={localeHref(item.href, locale)}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
           ))}
-          <a href={withBase('/cv/')}>{en.nav.cv}</a>
+          <a href={localeHref('/cv/', locale)}>{t.nav.cv}</a>
         </nav>
       </details>
     </div>
@@ -93,6 +135,14 @@ function isActive(href: string) {
     button.setAttribute('aria-pressed', String(next === 'dark'));
     try {
       localStorage.setItem('theme', next);
+    } catch {}
+  });
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-locale-link]');
+    if (!link) return;
+    try {
+      localStorage.setItem('locale', link.dataset.localeLink);
     } catch {}
   });
 

@@ -4,10 +4,10 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArtifactRow from '../../components/ArtifactRow.astro';
-import { en } from '../../i18n/en';
+import { getDictionary, type Locale } from '../../i18n';
 import { pageTitle } from '../../lib/meta';
 import { workImages } from '../../data/workImages';
-import { withBase } from '../../lib/paths';
+import { localeHref } from '../../lib/paths';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -19,10 +19,12 @@ export async function getStaticPaths() {
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  locale?: Locale;
 }
 
-const { project } = Astro.props;
+const { project, locale = 'en' } = Astro.props;
 const { data } = project;
+const t = getDictionary(locale);
 
 const publications = await getCollection('publications');
 const credentials = await getCollection('credentials');
@@ -44,30 +46,35 @@ const media = data.media.flatMap((item) => {
 const [cover, ...gallery] = media;
 ---
 
-<BaseLayout title={pageTitle(data.title)} description={description} ogType="article">
+<BaseLayout
+  title={pageTitle(data.title)}
+  description={description}
+  ogType="article"
+  locale={locale}
+>
   <header class="case-header">
     <div class="container">
-      <a class="back-link" href={withBase('/work/')}>
-        ← {en.actions.back}
+      <a class="back-link" href={localeHref('/work/', locale)}>
+        ← {t.actions.back}
       </a>
       <h1>{data.title}</h1>
       <p class="case-tagline">{data.tagline}</p>
 
       <dl class="case-meta">
         <div>
-          <dt>{en.labels.role}</dt>
+          <dt>{t.labels.role}</dt>
           <dd>{data.role}</dd>
         </div>
         <div>
-          <dt>{en.labels.period}</dt>
+          <dt>{t.labels.period}</dt>
           <dd>{data.period}</dd>
         </div>
         <div>
-          <dt>{en.labels.status}</dt>
-          <dd>{en.status[data.status]}</dd>
+          <dt>{t.labels.status}</dt>
+          <dd>{t.status[data.status]}</dd>
         </div>
         <div>
-          <dt>{en.labels.domains}</dt>
+          <dt>{t.labels.domains}</dt>
           <dd>{data.domains.join(', ')}</dd>
         </div>
       </dl>
@@ -108,17 +115,17 @@ const [cover, ...gallery] = media;
   <div class="container case-body">
     <div>
       <section class="case-section">
-        <h2>{en.labels.problem}</h2>
+        <h2>{t.labels.problem}</h2>
         <p>{data.problem}</p>
       </section>
 
       <section class="case-section">
-        <h2>{en.labels.approach}</h2>
+        <h2>{t.labels.approach}</h2>
         <p>{data.approach}</p>
       </section>
 
       <section class="case-section">
-        <h2>{en.labels.decisions}</h2>
+        <h2>{t.labels.decisions}</h2>
         <ul class="decision-list">
           {data.decisions.map((decision) => (
             <li>
@@ -130,7 +137,7 @@ const [cover, ...gallery] = media;
       </section>
 
       <section class="case-section">
-        <h2>{en.labels.outcomes}</h2>
+        <h2>{t.labels.outcomes}</h2>
         <ul class="bullet-list">
           {data.outcomes.map((outcome) => (
             <li>{outcome}</li>
@@ -139,7 +146,7 @@ const [cover, ...gallery] = media;
       </section>
 
       <section class="case-section">
-        <h2>{en.labels.next}</h2>
+        <h2>{t.labels.next}</h2>
         <ul class="bullet-list">
           {data.next.map((item) => (
             <li>{item}</li>
@@ -149,18 +156,20 @@ const [cover, ...gallery] = media;
 
       {(relatedPublication || relatedCredential) && (
         <section class="case-section">
-          <h2>{en.case.related}</h2>
+          <h2>{t.case.related}</h2>
           <ul class="bullet-list">
             {relatedPublication && (
               <li>
-                <a href={withBase('/research/#publications')}>{relatedPublication.data.title}</a>
+                <a href={localeHref('/research/#publications', locale)}>
+                  {relatedPublication.data.title}
+                </a>
                 {' — '}
                 {relatedPublication.data.venue}, {relatedPublication.data.year}
               </li>
             )}
             {relatedCredential && (
               <li>
-                <a href={withBase('/recognition/')}>{relatedCredential.data.title}</a>
+                <a href={localeHref('/recognition/', locale)}>{relatedCredential.data.title}</a>
                 {' — '}
                 {relatedCredential.data.issuer}, {relatedCredential.data.year}
               </li>
@@ -171,13 +180,13 @@ const [cover, ...gallery] = media;
     </div>
 
     <aside class="case-aside">
-      <h2>{en.labels.stack}</h2>
+      <h2>{t.labels.stack}</h2>
       <div class="chip-list">
         {data.stack.map((item) => (
           <span class="chip">{item}</span>
         ))}
       </div>
-      <ArtifactRow links={data.links} />
+      <ArtifactRow links={data.links} locale={locale} />
     </aside>
   </div>
 </BaseLayout>

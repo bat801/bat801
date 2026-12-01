@@ -12,5 +12,18 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      i18n: {
+        defaultLocale: 'en',
+        locales: {
+          en: 'en',
+          ru: 'ru',
+          sr: 'sr',
+          de: 'de',
+          ba: 'ba',
+        },
+      },
+    }),
+  ],
 });

@@ -1,21 +1,23 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { en } from '../i18n/en';
+import { getDictionary, type Locale } from '../i18n';
 import { buildCitations } from '../lib/citations';
 
 interface Props {
   publication: CollectionEntry<'publications'>;
+  locale?: Locale;
 }
 
-const { publication } = Astro.props;
+const { publication, locale = 'en' } = Astro.props;
 const { data } = publication;
+const t = getDictionary(locale);
 
 const citations = buildCitations({ id: publication.id, ...data });
 
 const kindLabels = {
-  journal: en.labels.journalArticle,
-  conference: en.labels.conferencePaper,
-  software: en.labels.softwareRegistration,
+  journal: t.labels.journalArticle,
+  conference: t.labels.conferencePaper,
+  software: t.labels.softwareRegistration,
 } as const;
 ---
 
@@ -56,18 +58,18 @@ const kindLabels = {
       )}
       {data.url && data.url !== (data.doi ? `https://doi.org/${data.doi}` : '') && (
         <a href={data.url} rel="noopener" target="_blank">
-          {en.actions.open}
+          {t.actions.open}
         </a>
       )}
     </div>
 
     <details class="abstract">
-      <summary>{en.labels.abstract}</summary>
+      <summary>{t.labels.abstract}</summary>
       <p>{data.abstract}</p>
     </details>
 
     <details class="cite">
-      <summary>{en.actions.cite}</summary>
+      <summary>{t.actions.cite}</summary>
       <div class="cite-body">
         {citations.map((citation) => (
           <div class="cite-item">
@@ -76,9 +78,9 @@ const kindLabels = {
               <button
                 type="button"
                 data-copy={`${publication.id}-${citation.id}`}
-                data-copy-label={en.actions.copied}
+                data-copy-label={t.actions.copied}
               >
-                {en.actions.copy}
+                {t.actions.copy}
               </button>
             </div>
             <pre id={`${publication.id}-${citation.id}`}>{citation.text}</pre>

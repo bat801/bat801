@@ -5,27 +5,28 @@ computer vision, GIS, augmented reality and digital twins.
 
 The site is a static Astro build deployed to GitHub Pages. It presents selected engineering
 projects as case studies, the research record, the startup and grant, a printable CV and a
-grouped list of credentials. English is the only interface language in v1; the code base is
-prepared for five locales.
+grouped list of credentials. The interface is available in five languages — English, Russian,
+Serbian, German and Bashkir — with English at the root and every other locale under
+`/<locale>/`.
 
 - Production URL: <https://bat801.github.io/bat801/> (live)
-- Status: English v1 deployed and verified live
+- Status: English v1 live; five locales implemented and verified locally
 - Content source of truth: [`docs/FACTS.md`](docs/FACTS.md)
 - The repository root also holds the profile `README.md` shown on the GitHub profile page; this
   document covers the site itself.
 
 ## Current status
 
-| Area          | State                                                                                            |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| Pages         | 16 built pages: home, work index, 8 case studies, research, startup, about, recognition, CV, 404 |
-| Content       | 8 projects, 6 publications, 7 credentials, 9 events, 5 education entries                         |
-| Checks        | `astro check` clean, build clean, 0 broken links, 0 missing anchors, 0 HTML problems             |
-| Accessibility | Lighthouse 100 on every audited page (desktop, production preview)                               |
-| SEO           | Canonical URLs, Open Graph, Twitter cards, JSON-LD `Person`, sitemap, robots.txt                 |
-| CV            | Two-page A4 PDF with a selectable text layer at `public/cv/batyr-nuriev-cv.pdf`                  |
-| Deployment    | Deployed with GitHub Actions; Pages source is GitHub Actions                                     |
-| Languages     | English only; dictionaries, i18n config and locale helpers in place                              |
+| Area          | State                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| Pages         | 76 built pages: 16 English routes plus the same set in Russian, Serbian, German and Bashkir             |
+| Content       | 8 projects, 6 publications, 7 credentials, 9 events, 5 education entries (English, with a visible note) |
+| Checks        | `astro check` clean, build clean, 0 broken links, 0 missing anchors, 0 HTML problems                    |
+| Accessibility | Lighthouse 100/100/100 on all five locales and every English page type (desktop preview)                |
+| SEO           | Canonical URLs, reciprocal `hreflang`, Open Graph, Twitter cards, JSON-LD `Person`, sitemap, robots.txt |
+| CV            | Five two-page A4 PDFs with a selectable text layer, one per locale, in `public/cv/`                     |
+| Deployment    | Deployed with GitHub Actions; Pages source is GitHub Actions                                            |
+| Languages     | English, Russian, Serbian, German, Bashkir; persistent language switcher                                |
 
 ## Requirements
 
@@ -94,7 +95,8 @@ Both directories are ignored by git.
 │  ├─ ROADMAP.md                  phases, status, definition of done
 │  └─ SPEC.md                     full technical specification
 ├─ public/
-│  ├─ cv/batyr-nuriev-cv.pdf      generated two-page CV
+│  ├─ cv/batyr-nuriev-cv.pdf      generated two-page CV (English)
+│  ├─ cv/batyr-nuriev-cv-ru.pdf   Russian CV; sr, de and ba follow the same pattern
 │  ├─ og/og.png                   generated 1200 × 630 social preview
 │  ├─ favicon.svg
 │  └─ robots.txt
@@ -111,13 +113,16 @@ Both directories are ignored by git.
 │  ├─ data/profile.ts             name, role, positioning, contacts, languages
 │  ├─ data/skills.ts              skill groups and research areas
 │  ├─ data/workImages.ts          maps media ids in YAML to imported image files
-│  ├─ i18n/en.ts                  every UI string
-│  ├─ i18n/index.ts               locale list, dictionary lookup, path helper
-│  ├─ layouts/BaseLayout.astro    metadata, JSON-LD, theme bootstrap, copy handler
+│  ├─ i18n/en.ts                  English UI strings and the Dictionary type
+│  ├─ i18n/{ru,sr,de,ba}.ts       translated dictionaries, typed against English
+│  ├─ i18n/index.ts               locale list, dictionary lookup, locale path helpers
+│  ├─ layouts/BaseLayout.astro    metadata, hreflang, JSON-LD, theme and locale bootstrap
 │  ├─ lib/citations.ts            APA, GOST and BibTeX generation
 │  ├─ lib/dates.ts                date range formatting
 │  ├─ lib/meta.ts                 page title helper
-│  ├─ pages/                      routes
+│  ├─ lib/paths.ts                base prefix, locale prefix, CV PDF path
+│  ├─ pages/                      English routes
+│  ├─ pages/[locale]/             ru, sr, de and ba routes over the same page views
 │  └─ styles/global.css           design tokens, layout, components, print styles
 ├─ astro.config.mjs               site URL, trailing slashes, i18n, sitemap
 ├─ package.json                   scripts, dependencies, Node 22 engine
@@ -141,6 +146,36 @@ Both directories are ignored by git.
 
 All routes use trailing slashes (`trailingSlash: 'always'`). Case studies are generated from
 the `projects` collection through `getStaticPaths()`, so adding a project creates its page.
+
+Every route except `/404.html` has a translated twin under `/<locale>/`, where `<locale>` is
+`ru`, `sr`, `de` or `ba`. The locale routes import the English page components as views and
+pass the active locale down, so there is a single implementation of each page.
+
+## Internationalization
+
+English is served at the root. Astro i18n is configured for `en`, `ru`, `sr`, `de` and `ba`
+with `prefixDefaultLocale: false`, so every translated page lives under `/<locale>/`.
+
+- All UI strings are dictionaries in `src/i18n/`. `en.ts` exports the `Dictionary` type and
+  the other four files are annotated with it, so a missing or extra key fails `astro check`.
+- `src/i18n/index.ts` lists locales and exposes `getDictionary()`, `localizedPath()` and
+  `localeFromPath()`. `src/lib/paths.ts` adds `withBase()`, `localeHref()`, `stripLocale()`
+  and `cvPdfPath()`.
+- `BaseLayout` emits `lang`, a locale-aware canonical URL, reciprocal `hreflang` alternates for
+  all five locales plus `x-default`, and `og:locale` / `og:locale:alternate`.
+- The header language switcher links to the same page in every locale, records the choice in
+  `localStorage`, and marks the current language with `aria-current`. A stored non-English
+  choice redirects the root URL to that locale on the next visit.
+- SEO metadata (titles, descriptions, Open Graph) is translated; the social preview image is
+  shared and its alt text is localized.
+- Content collections remain English. Non-English pages show a localised note
+  (`common.contentNote`) stating that project details, publications and documents are in
+  English. The startup page is fully translated and omits the note.
+- One CV PDF exists per locale. The download button on each localized page points at that
+  locale's file; all five are generated from the built CV pages.
+
+Translations are implementation-complete but still need native review, which remains open in
+`docs/ROADMAP.md`.
 
 ## Content model
 
@@ -196,20 +231,6 @@ teal accent, hairline rules, numbered section headings and monospaced metadata.
 - No UI framework: the only JavaScript is a theme toggle, mobile menu, project and
   publication filters, citation copy and the print button.
 
-## Internationalization
-
-English is served at the root. Astro i18n is already configured for `en`, `ru`, `sr`, `de`
-and `ba` with `prefixDefaultLocale: false`, so a future locale will live under `/<locale>/`.
-
-- All UI copy is in `src/i18n/en.ts`. Components import the dictionary directly; there are no
-  hardcoded interface strings left in templates.
-- `src/i18n/index.ts` lists locales, exposes `useTranslations()` and `localizedPath()`.
-- `BaseLayout` emits `lang` and `hreflang` alternates; the canonical URL is locale-aware.
-- Content stays in single-locale YAML for now. Adding a locale means adding a dictionary and,
-  when long-form content is translated, a locale-aware content loader.
-
-The five-language rollout is Phase 7 in `docs/ROADMAP.md` and is mandatory.
-
 ## SEO and metadata
 
 - Unique `<title>` and description per page through `BaseLayout`.
@@ -222,8 +243,9 @@ The five-language rollout is Phase 7 in `docs/ROADMAP.md` and is mandatory.
 
 ## Accessibility and performance
 
-Verified with Lighthouse against the production preview. All 16 built pages were audited,
-including every case study and the 404 page; the table lists one row per page type.
+Verified with Lighthouse against the production preview. All English page types were audited,
+including every case study and the 404 page, and the five locale home pages were audited
+separately. The table lists one row per page type:
 
 | Page        | Accessibility | Best practices | SEO |
 | ----------- | ------------- | -------------- | --- |
@@ -235,6 +257,7 @@ including every case study and the 404 page; the table lists one row per page ty
 | About       | 100           | 100            | 100 |
 | Recognition | 100           | 100            | 100 |
 | CV          | 100           | 100            | 100 |
+| RU/DE/BA/SR | 100           | 100            | 100 |
 
 Implementation notes:
 
@@ -252,24 +275,35 @@ Implementation notes:
 
 ## CV PDF
 
-`public/cv/batyr-nuriev-cv.pdf` is generated from the `/cv/` page with the print stylesheet in
-`src/styles/global.css`. The document is designed for exactly two A4 pages and contains a
-selectable text layer (ToUnicode maps are embedded), so ATS parsers can read it.
+Five PDFs live in `public/cv/`: `batyr-nuriev-cv.pdf` for English and
+`batyr-nuriev-cv-{ru,sr,de,ba}.pdf` for the other locales. Each is generated from that
+locale's `/cv/` page with the print stylesheet in `src/styles/global.css`. Every document is
+exactly two A4 pages and contains a selectable text layer (ToUnicode maps are embedded), so
+ATS parsers can read it.
 
 Regenerate after any CV content change:
 
-```bash
-npm run build
-npm run preview
-msedge --headless=new --disable-gpu --no-pdf-header-footer \
-  --print-to-pdf=public/cv/batyr-nuriev-cv.pdf http://localhost:4321/cv/
+```powershell
+$env:TMP = "$PWD\.tmp"; $env:TEMP = $env:TMP
+npm.cmd run build
+npm.cmd run preview   # keep running in a second terminal
+$edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+foreach ($locale in 'ru', 'sr', 'de', 'ba') {
+  & $edge --headless=new --disable-gpu --no-pdf-header-footer `
+    --print-to-pdf="public\cv\batyr-nuriev-cv-$locale.pdf" `
+    "http://localhost:4321/bat801/$locale/cv/"
+}
+& $edge --headless=new --disable-gpu --no-pdf-header-footer `
+  --print-to-pdf="public\cv\batyr-nuriev-cv.pdf" "http://localhost:4321/bat801/cv/"
 ```
 
 On Windows the browser binary is usually at
-`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`.
+`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`. Remember to rebuild after
+generating the PDFs so they are copied into `dist/` and the link checker can resolve them.
 
-Keep the output at two pages with no clipped text. If the layout grows, tighten the print
-block (font size, section spacing, `@page` margins) rather than deleting content.
+Keep every output at two pages with no clipped text. If a translation grows the layout,
+tighten the print block (font size, section spacing, `@page` margins) rather than deleting
+content.
 
 ## Social preview image
 
@@ -291,11 +325,12 @@ Run the full local gate:
 npm run verify
 ```
 
-This checks types and templates, builds all pages, verifies the HTML structure of every
-generated page and then checks links in `dist/`: internal targets, `id` anchors and external
-URLs. The checker reads `base` from `astro.config.mjs` and strips it before resolving an
-internal link to a file in `dist/`. Own-origin URLs that are not live yet are reported as
-pending instead of failing; once deployed, the check runs with 0 broken and 0 pending.
+This checks types and templates, builds all 76 pages across five locales, verifies the HTML
+structure of every generated page and then checks links in `dist/`: internal targets, `id`
+anchors and external URLs. The checker reads `base` from `astro.config.mjs` and strips it
+before resolving an internal link to a file in `dist/`. Own-origin URLs that are not live yet
+are reported as pending instead of failing; once deployed, the check runs with 0 broken and
+0 pending.
 
 The external check knows three special cases:
 
@@ -307,9 +342,11 @@ The external check knows three special cases:
 
 Additional manual checks used for v1:
 
-- Lighthouse on the production preview for every page listed above.
-- Visual review at 1440 px and 500 px widths.
-- CV PDF: page count, file size and text layer.
+- Lighthouse on the production preview for every English page type and for the five locale
+  home pages.
+- Visual review at 1440 px, 960 px and 500 px widths in German and Bashkir, including the
+  Bashkir glyphs `ә ө ү һ ҫ ҙ ҡ ң`.
+- CV PDFs: page count, file size and text layer for all five locales.
 - PNG dimensions of `public/og/og.png`.
 - Privacy review: no scans, phone number, address or identity data in tracked files.
 
@@ -365,7 +402,9 @@ If the site moves to a custom domain, update `site` in `astro.config.mjs` and th
 - Never commit the parent materials (`articles/`, `main_projects/`, `other_documents/`,
   scans, personal documents).
 - Static site only: no server, no database, no secrets.
-- Keep UI strings in `src/i18n/en.ts`; do not hardcode interface copy in templates.
+- Keep UI strings in the `src/i18n/` dictionaries; do not hardcode interface copy in templates.
+  When adding a string, add it to `en.ts` first — the other four dictionaries fail the type
+  check until they match.
 - Keep `docs/FACTS.md` in sync with every public claim.
 
 ## Documentation

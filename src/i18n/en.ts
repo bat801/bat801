@@ -10,9 +10,20 @@ export const en = {
     primaryNav: 'Primary',
     mobileNav: 'Mobile',
     themeToggle: 'Switch colour theme',
+    language: 'Language',
+    languageSwitch: 'Choose language',
     filterProjects: 'Filter projects by domain',
     filterPublications: 'Filter publications',
     portraitOf: 'Portrait of',
+  },
+  common: {
+    contentNote: 'Project details, publications and documents are shown in English.',
+  },
+  profile: {
+    role: 'C#/.NET Developer · Applied AI & Computer Vision · GIS & AR · R&D',
+    positioning:
+      'I build applied software at the intersection of GIS, digital twins, computer vision and augmented reality — from research question to shipped product.',
+    availability: 'Open to R&D, backend and applied AI roles in Serbia and across Europe.',
   },
   eyebrows: {
     portfolio: 'Portfolio',
@@ -240,4 +251,6 @@ export const en = {
     text: 'The page you are looking for does not exist or has moved.',
     back: 'Back to home',
   },
-} as const;
+};
+
+export type Dictionary = typeof en;

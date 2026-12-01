@@ -1,7 +1,8 @@
 ---
-import { en } from '../i18n/en';
+import { getDictionary, type Locale } from '../i18n';
 
 interface Props {
+  locale?: Locale;
   links: {
     repo?: string;
     demo?: string;
@@ -10,13 +11,14 @@ interface Props {
   };
 }
 
-const { links } = Astro.props;
+const { locale = 'en', links } = Astro.props;
+const t = getDictionary(locale);
 
 const items: Array<{ label: string; href: string | undefined }> = [
-  { label: en.actions.repo, href: links.repo },
-  { label: en.actions.demo, href: links.demo },
-  { label: en.actions.paper, href: links.paper },
-  { label: en.actions.certificate, href: links.certificate },
+  { label: t.actions.repo, href: links.repo },
+  { label: t.actions.demo, href: links.demo },
+  { label: t.actions.paper, href: links.paper },
+  { label: t.actions.certificate, href: links.certificate },
 ];
 
 const available = items.filter((item): item is { label: string; href: string } =>

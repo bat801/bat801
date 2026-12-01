@@ -320,6 +320,75 @@ a:hover {
   display: none;
 }
 
+.lang-switch {
+  position: relative;
+}
+
+.lang-switch summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.lang-switch summary::-webkit-details-marker {
+  display: none;
+}
+
+.lang-switch summary:hover,
+.lang-switch[open] summary {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lang-code {
+  font-weight: 600;
+}
+
+.lang-current {
+  color: var(--muted);
+  letter-spacing: 0;
+  max-width: 9ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lang-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  min-width: 178px;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+}
+
+.lang-panel a {
+  padding: 8px 10px;
+  text-decoration: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.lang-panel a:hover {
+  background: var(--accent-soft);
+}
+
+.lang-panel a[aria-current='true'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .mobile-menu {
   display: none;
   position: static;
@@ -378,6 +447,16 @@ a:hover {
 
   .brand-name {
     display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .lang-current {
+    display: none;
+  }
+
+  .lang-switch summary {
+    padding: 8px;
   }
 }
 
@@ -555,6 +634,16 @@ a:hover {
 .page-header {
   padding-block: clamp(44px, 7vw, 80px) 32px;
   border-bottom: 1px solid var(--line);
+}
+
+.content-note {
+  max-width: var(--measure);
+  margin: 28px 0 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .page-header h1 {

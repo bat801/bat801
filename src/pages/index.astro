@@ -9,8 +9,15 @@ import PublicationItem from '../components/PublicationItem.astro';
 import portrait from '../assets/portrait.jpg';
 import { profile } from '../data/profile';
 import { researchAreas } from '../data/skills';
-import { en } from '../i18n/en';
-import { withBase } from '../lib/paths';
+import { getDictionary, type Locale } from '../i18n';
+import { cvPdfPath, localeHref, withBase } from '../lib/paths';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const t = getDictionary(locale);
 
 const projects = await getCollection('projects');
 const featured = projects
@@ -25,20 +32,20 @@ const publications = (await getCollection('publications'))
 const flagshipCount = projects.filter((project) => project.data.featured).length;
 ---
 
-<BaseLayout title={en.meta.title} description={en.meta.description} ogType="profile">
+<BaseLayout title={t.meta.title} description={t.meta.description} ogType="profile" locale={locale}>
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <p class="eyebrow">{en.eyebrows.portfolio}</p>
+        <p class="eyebrow">{t.eyebrows.portfolio}</p>
         <h1>{profile.name}</h1>
-        <p class="hero-role">{profile.role}</p>
-        <p class="hero-lede">{profile.positioning}</p>
+        <p class="hero-role">{t.profile.role}</p>
+        <p class="hero-lede">{t.profile.positioning}</p>
         <div class="hero-actions">
-          <a class="btn" href={withBase('/work/')}>
-            {en.actions.viewWork}
+          <a class="btn" href={localeHref('/work/', locale)}>
+            {t.actions.viewWork}
           </a>
-          <a class="btn btn--ghost" href={withBase('/cv/batyr-nuriev-cv.pdf')} download>
-            {en.actions.downloadCv}
+          <a class="btn btn--ghost" href={withBase(cvPdfPath(locale))} download>
+            {t.actions.downloadCv}
           </a>
         </div>
       </div>
@@ -46,7 +53,7 @@ const flagshipCount = projects.filter((project) => project.data.featured).length
       <figure class="hero-portrait">
         <Image
           src={portrait}
-          alt={`${en.a11y.portraitOf} ${profile.name}`}
+          alt={`${t.a11y.portraitOf} ${profile.name}`}
           widths={[320, 640, 960]}
           sizes="(max-width: 820px) 300px, 360px"
           loading="eager"
@@ -59,24 +66,24 @@ const flagshipCount = projects.filter((project) => project.data.featured).length
 
   <div class="container">
     <div class="metrics">
-      <Metric value="6" label={en.home.metrics.publications} />
-      <Metric value="1" label={en.home.metrics.grant} />
-      <Metric value="1" label={en.home.metrics.software} />
-      <Metric value={String(flagshipCount)} label={en.home.metrics.projects} />
+      <Metric value="6" label={t.home.metrics.publications} />
+      <Metric value="1" label={t.home.metrics.grant} />
+      <Metric value="1" label={t.home.metrics.software} />
+      <Metric value={String(flagshipCount)} label={t.home.metrics.projects} />
     </div>
   </div>
 
   <section class="section">
     <div class="container">
-      <SectionHeading index="01" title={en.home.selectedWork} intro={en.home.selectedWorkIntro} />
+      <SectionHeading index="01" title={t.home.selectedWork} intro={t.home.selectedWorkIntro} />
       <div class="card-grid">
         {featured.map((project, index) => (
-          <ProjectCard project={project} index={index + 1} />
+          <ProjectCard project={project} index={index + 1} locale={locale} />
         ))}
       </div>
       <p class="section-more">
-        <a class="btn btn--ghost" href={withBase('/work/')}>
-          {en.actions.viewAll}
+        <a class="btn btn--ghost" href={localeHref('/work/', locale)}>
+          {t.actions.viewAll}
         </a>
       </p>
     </div>
@@ -86,14 +93,14 @@ const flagshipCount = projects.filter((project) => project.data.featured).length
     <div class="container">
       <SectionHeading
         index="02"
-        title={en.home.researchAreas}
-        intro={en.home.researchAreasIntro}
+        title={t.home.researchAreas}
+        intro={t.home.researchAreasIntro}
         id="research-areas"
       />
       <ul class="chip-list">
         {researchAreas.map((area) => (
           <li>
-            <a class="chip" href={withBase('/research/')}>
+            <a class="chip" href={localeHref('/research/', locale)}>
               {area}
             </a>
           </li>
@@ -106,12 +113,12 @@ const flagshipCount = projects.filter((project) => project.data.featured).length
     <div class="container">
       <SectionHeading
         index="03"
-        title={en.home.recentPublications}
-        intro={en.home.recentPublicationsIntro}
+        title={t.home.recentPublications}
+        intro={t.home.recentPublicationsIntro}
       />
       <div class="pub-list">
         {publications.map((publication) => (
-          <PublicationItem publication={publication} />
+          <PublicationItem publication={publication} locale={locale} />
         ))}
       </div>
     </div>
@@ -120,11 +127,11 @@ const flagshipCount = projects.filter((project) => project.data.featured).length
   <section class="section">
     <div class="container about-teaser">
       <div>
-        <SectionHeading index="04" title={en.home.aboutTitle} />
-        <p class="lede">{en.home.aboutTeaser}</p>
+        <SectionHeading index="04" title={t.home.aboutTitle} />
+        <p class="lede">{t.home.aboutTeaser}</p>
         <p class="section-more">
-          <a class="btn btn--ghost" href={withBase('/about/')}>
-            {en.nav.about}
+          <a class="btn btn--ghost" href={localeHref('/about/', locale)}>
+            {t.nav.about}
           </a>
         </p>
       </div>
@@ -134,15 +141,15 @@ const flagshipCount = projects.filter((project) => project.data.featured).length
   <section class="section section--tight">
     <div class="container contact-strip">
       <div>
-        <h2>{en.home.contactTitle}</h2>
-        <p>{en.home.contactText}</p>
+        <h2>{t.home.contactTitle}</h2>
+        <p>{t.home.contactText}</p>
       </div>
       <div class="contact-actions">
         <a class="btn" href={`mailto:${profile.email}`}>
-          {en.actions.contact}
+          {t.actions.contact}
         </a>
-        <a class="btn btn--ghost" href={withBase('/cv/batyr-nuriev-cv.pdf')} download>
-          {en.actions.downloadCv}
+        <a class="btn btn--ghost" href={withBase(cvPdfPath(locale))} download>
+          {t.actions.downloadCv}
         </a>
       </div>
     </div>

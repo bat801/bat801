@@ -1,23 +1,25 @@
 # Portfolio Site — Technical Specification
 
-| Field         | Value                              |
-| ------------- | ---------------------------------- |
-| Owner         | Batyr Nuriev                       |
-| Version       | 1.1                                |
-| Status        | Approved for implementation        |
-| Updated       | 29 November 2026                   |
-| Repository    | `bat801/bat801`                    |
-| Live URL      | <https://bat801.github.io/bat801/> |
-| Language (v1) | English only, i18n-ready           |
+| Field      | Value                                            |
+| ---------- | ------------------------------------------------ |
+| Owner      | Batyr Nuriev                                     |
+| Version    | 1.2                                              |
+| Status     | Approved for implementation                      |
+| Updated    | 1 December 2026                                  |
+| Repository | `bat801/bat801`                                  |
+| Live URL   | <https://bat801.github.io/bat801/>               |
+| Languages  | Five: English, Russian, Serbian, German, Bashkir |
 
-> **Implementation status (v1).** The English site is implemented and verified locally. See
-> `SITE.md` for commands and `docs/ROADMAP.md` for phase status. Where the build differs
-> from this specification, `SITE.md` is authoritative:
+> **Implementation status (v1).** The English site is deployed and verified; the five-language
+> rollout is implemented and verified locally. See `SITE.md` for commands and
+> `docs/ROADMAP.md` for phase status. Where the build differs from this specification,
+> `SITE.md` is authoritative:
 >
 > - Astro 7 with the `file()` content loader. Projects, publications, credentials, events and
 >   education are YAML files, not Markdown collections.
 > - ESLint is not used; `astro check` (strict TypeScript) and Prettier replace it.
-> - Templates import the `src/i18n/en.ts` dictionary directly; there is no `t()` wrapper yet.
+> - Templates read typed dictionaries from `src/i18n/`; English pages live at the root and
+>   `src/pages/[locale]/` reuses them for `ru`, `sr`, `de` and `ba`.
 > - Eight case studies are published; seven screenshots cover five projects, architecture
 >   diagrams are still pending.
 > - The signature interactive element is deferred.
@@ -98,17 +100,19 @@ Supporting messages:
 
 ### In scope (v1)
 
-- English-only public site.
+- Public site in five interface languages: English at the root, Russian, Serbian, German and
+  Bashkir under `/<locale>/`.
 - Home, Work index, five case studies, Research, Startup, About, Recognition, CV, 404.
 - Content stored as data (Markdown/YAML) with typed schemas.
 - Static deployment to GitHub Pages at the domain root.
 - SEO, structured data, sitemap, Open Graph images.
 - Accessibility WCAG 2.2 AA.
-- Print-friendly CV.
+- Print-friendly CV in all five languages.
 
 ### Out of scope (v1)
 
-- Additional languages (mandatory later phase, see `docs/ROADMAP.md`).
+- Translated long-form content collections; English project and publication text is shown in
+  every locale behind a visible note.
 - Blog or notes section.
 - Contact forms and any server-side logic.
 - User accounts, comments, search backend.
@@ -124,7 +128,8 @@ Supporting messages:
 - Navigation: Work, Research, Startup, About, Recognition.
 - `CV` button.
 - Theme toggle (light/dark, persisted, no flash on load).
-- Language switcher placeholder, hidden until the multilingual phase.
+- Language switcher for English, Russian, Serbian, German and Bashkir, persisted across
+  navigation and visits.
 
 ### Global footer
 
@@ -390,12 +395,21 @@ export default defineConfig({
 `/<repo>/`. Internal links use `withBase()` in `src/lib/paths.ts`, and the link checker strips
 the prefix before resolving files in `dist/`.
 
-### i18n readiness in v1
+### i18n implementation
 
-- All UI strings in `src/i18n/en.ts`; components import the dictionary directly.
-- Locale-aware link helper, even with a single locale.
-- `lang` attribute and `hreflang` alternates prepared.
-- Content fields are per-locale files, not inline strings in components.
+- Dictionaries live in `src/i18n/`: `en.ts` defines the `Dictionary` type, and
+  `ru.ts`, `sr.ts`, `de.ts` and `ba.ts` are annotated with it, so a missing key fails the
+  type check and the build.
+- `getDictionary()` returns the dictionary for a locale; `localizedPath()`, `localeHref()`,
+  `stripLocale()` and `cvPdfPath()` build locale-aware URLs. `withBase()` still applies the
+  GitHub Pages prefix.
+- English pages stay at the root. `src/pages/[locale]/` imports them as views with a `locale`
+  prop for `ru`, `sr`, `de` and `ba`.
+- `BaseLayout` emits `lang`, a locale-aware canonical URL, reciprocal `hreflang` for all five
+  locales plus `x-default`, and `og:locale`.
+- Content collections remain English. Non-English pages show the localized
+  `common.contentNote` banner; the startup page is fully translated and omits it.
+- Each locale has its own two-page CV PDF in `public/cv/`.
 
 ### Progressive enhancement
 
@@ -474,7 +488,8 @@ the prefix before resolving files in `dist/`.
 - [ ] No PII in the repository (manual and automated check).
 - [ ] No mention of "patent" for the software registration.
 - [ ] Publication count and grant wording match `docs/FACTS.md`.
-- [ ] i18n scaffolding present: strings in `src/i18n/en.ts`, locale-aware links.
+- [x] i18n scaffolding present: strings in `src/i18n/en.ts`, locale-aware links.
+- [x] Five locale routes built and checked; sitemap lists every locale with alternates.
 - [ ] No files from the materials folders are tracked by git.
 - [ ] Profile README updated with the portfolio URL.
 
@@ -482,14 +497,14 @@ the prefix before resolving files in `dist/`.
 
 ## 12. Risks and mitigations
 
-| Risk                                   | Impact                  | Mitigation                                                                               |
-| -------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------- |
-| Content writing takes longer than code | Launch delay            | Phase 0 produces copy before development                                                 |
-| Five languages expand scope            | Abandoned translations  | English-only v1 with i18n-ready architecture; multilingual as a separate mandatory phase |
-| Broken demo or registry links          | Credibility loss        | Automated link check in CI before each deploy                                            |
-| Accidental PII publication             | Legal and personal risk | Separate materials folder, explicit denylist, repository check                           |
-| Design perfectionism                   | No launch               | Fixed component set, one signature element, timeboxed polish                             |
-| Factual inconsistency across documents | Reviewer distrust       | Single canonical facts file used by every page                                           |
+| Risk                                   | Impact                  | Mitigation                                                                                                                         |
+| -------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Content writing takes longer than code | Launch delay            | Phase 0 produces copy before development                                                                                           |
+| Five languages expand scope            | Abandoned translations  | Five typed dictionaries, shared page components, English content collections with a visible note; native review tracked in Phase 7 |
+| Broken demo or registry links          | Credibility loss        | Automated link check in CI before each deploy                                                                                      |
+| Accidental PII publication             | Legal and personal risk | Separate materials folder, explicit denylist, repository check                                                                     |
+| Design perfectionism                   | No launch               | Fixed component set, one signature element, timeboxed polish                                                                       |
+| Factual inconsistency across documents | Reviewer distrust       | Single canonical facts file used by every page                                                                                     |
 
 ---
 

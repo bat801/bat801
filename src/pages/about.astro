@@ -6,25 +6,37 @@ import SectionHeading from '../components/SectionHeading.astro';
 import portrait from '../assets/portrait.jpg';
 import { profile } from '../data/profile';
 import { skillGroups } from '../data/skills';
-import { en } from '../i18n/en';
+import { getDictionary, type Locale } from '../i18n';
 import { pageTitle } from '../lib/meta';
-import { withBase } from '../lib/paths';
+import { cvPdfPath, localeHref, withBase } from '../lib/paths';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const t = getDictionary(locale);
 
 const education = await getCollection('education');
 ---
 
-<BaseLayout title={pageTitle(en.about.title)} description={en.about.intro} ogType="profile">
+<BaseLayout
+  title={pageTitle(t.about.title)}
+  description={t.about.intro}
+  ogType="profile"
+  locale={locale}
+>
   <header class="page-header">
     <div class="container about-header">
       <div>
-        <p class="eyebrow">{en.eyebrows.profile}</p>
-        <h1>{en.about.title}</h1>
-        <p>{en.about.intro}</p>
+        <p class="eyebrow">{t.eyebrows.profile}</p>
+        <h1>{t.about.title}</h1>
+        <p>{t.about.intro}</p>
       </div>
       <figure class="about-portrait">
         <Image
           src={portrait}
-          alt={`${en.a11y.portraitOf} ${profile.name}`}
+          alt={`${t.a11y.portraitOf} ${profile.name}`}
           widths={[240, 480]}
           sizes="(max-width: 760px) 180px, 240px"
         />
@@ -34,8 +46,8 @@ const education = await getCollection('education');
 
   <section class="section">
     <div class="container prose">
-      <SectionHeading index="01" title={en.about.bioTitle} />
-      {en.about.bio.map((paragraph) => (
+      <SectionHeading index="01" title={t.about.bioTitle} />
+      {t.about.bio.map((paragraph) => (
         <p>{paragraph}</p>
       ))}
     </div>
@@ -43,7 +55,7 @@ const education = await getCollection('education');
 
   <section class="section">
     <div class="container">
-      <SectionHeading index="02" title={en.about.education} />
+      <SectionHeading index="02" title={t.about.education} />
       <ul class="timeline">
         {education.map((entry) => (
           <li>
@@ -55,7 +67,7 @@ const education = await getCollection('education');
             <p>{entry.data.result}</p>
             {entry.data.thesis && (
               <p>
-                {en.about.thesis}: {entry.data.thesis}
+                {t.about.thesis}: {entry.data.thesis}
               </p>
             )}
             {entry.data.note && <p>{entry.data.note}</p>}
@@ -68,7 +80,7 @@ const education = await getCollection('education');
   <section class="section">
     <div class="container split-section">
       <div>
-        <SectionHeading index="03" title={en.about.languages} />
+        <SectionHeading index="03" title={t.about.languages} />
         <dl class="facts-list facts-list--compact">
           {profile.languages.map((language) => (
             <div>
@@ -79,16 +91,16 @@ const education = await getCollection('education');
         </dl>
       </div>
       <div>
-        <SectionHeading index="04" title={en.about.howTitle} />
-        <p class="lede">{en.about.howText}</p>
+        <SectionHeading index="04" title={t.about.howTitle} />
+        <p class="lede">{t.about.howText}</p>
         <dl class="facts-list facts-list--compact">
           <div>
-            <dt>{en.about.location}</dt>
+            <dt>{t.about.location}</dt>
             <dd>{profile.location}</dd>
           </div>
           <div>
-            <dt>{en.about.availability}</dt>
-            <dd>{profile.availability}</dd>
+            <dt>{t.about.availability}</dt>
+            <dd>{t.profile.availability}</dd>
           </div>
         </dl>
       </div>
@@ -97,7 +109,7 @@ const education = await getCollection('education');
 
   <section class="section">
     <div class="container">
-      <SectionHeading index="05" title={en.about.skills} />
+      <SectionHeading index="05" title={t.about.skills} />
       <div class="skills-grid">
         {skillGroups.map((group) => (
           <div class="skill-group">
@@ -112,15 +124,15 @@ const education = await getCollection('education');
   <section class="section section--tight">
     <div class="container contact-strip">
       <div>
-        <h2>{profile.availability}</h2>
+        <h2>{t.profile.availability}</h2>
         <p>{profile.location}</p>
       </div>
       <div class="contact-actions">
         <a class="btn" href={`mailto:${profile.email}`}>
-          {en.actions.contact}
+          {t.actions.contact}
         </a>
-        <a class="btn btn--ghost" href={withBase('/cv/batyr-nuriev-cv.pdf')} download>
-          {en.actions.downloadCv}
+        <a class="btn btn--ghost" href={withBase(cvPdfPath(locale))} download>
+          {t.actions.downloadCv}
         </a>
       </div>
     </div>

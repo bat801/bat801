@@ -12,17 +12,17 @@ Status markers: **Done**, **In progress**, **Blocked** (needs an owner decision)
 
 ## Summary
 
-| Phase | Scope                                | Status                                 |
-| ----- | ------------------------------------ | -------------------------------------- |
-| 0     | Facts, policy and content foundation | Done; ORCID and deferred items open    |
-| 1     | Repository and scaffold              | Done; deployed                         |
-| 2     | Design system and Home               | Done; signature element deferred       |
-| 3     | About and CV                         | Done                                   |
-| 4     | Work index and case studies          | Done; diagrams and screenshots pending |
-| 5     | Research, Recognition, Startup       | Done; ORCID and Scholar missing        |
-| 6     | Polish, SEO, accessibility, launch   | In progress                            |
-| 7     | Multilingual rollout (mandatory)     | Not started                            |
-| 8     | Post-launch backlog                  | Optional                               |
+| Phase | Scope                                | Status                                        |
+| ----- | ------------------------------------ | --------------------------------------------- |
+| 0     | Facts, policy and content foundation | Done; ORCID and deferred items open           |
+| 1     | Repository and scaffold              | Done; deployed                                |
+| 2     | Design system and Home               | Done; signature element deferred              |
+| 3     | About and CV                         | Done                                          |
+| 4     | Work index and case studies          | Done; diagrams and screenshots pending        |
+| 5     | Research, Recognition, Startup       | Done; ORCID and Scholar missing               |
+| 6     | Polish, SEO, accessibility, launch   | In progress                                   |
+| 7     | Multilingual rollout (mandatory)     | Implemented; native review and deploy pending |
+| 8     | Post-launch backlog                  | Optional                                      |
 
 ## Guiding principles
 
@@ -241,7 +241,7 @@ Definition of done:
 
 ## Phase 7 — Multilingual rollout (MANDATORY)
 
-Estimate: 10–15 days · Status: **Not started**
+Estimate: 10–15 days · Status: **Implemented; native review pending**
 Dependency: Phase 6 complete. Translation work can start in parallel after Phase 5.
 
 Requirement: the site must support five interface languages — English, Russian, Serbian,
@@ -253,25 +253,31 @@ Tasks:
 - [x] All UI strings moved into `src/i18n/en.ts`; no hardcoded strings in templates.
 - [x] Locale-aware path helper and dictionary lookup in `src/i18n/index.ts`.
 - [x] `hreflang` alternates and locale-aware canonical URLs in the layout.
-- [ ] Translate the interface into Russian, Serbian, German and Bashkir.
-- [ ] Translate long-form content. Interface must be fully translated in all five languages;
+- [x] Translate the interface into Russian, Serbian, German and Bashkir.
+- [x] Translate long-form content. Interface must be fully translated in all five languages;
       long-form content may be summary-level per locale, with a visible note and an English
-      fallback.
-- [ ] Add a language switcher with persistent choice and English fallback.
-- [ ] Localize the CV: at minimum English and Russian PDFs; ideally all five.
-- [ ] Verify font coverage for Cyrillic and Bashkir glyphs, including `ә ө ү һ ҫ ҙ ҡ ң`.
+      fallback. Implemented as: static copy is translated, English content collections stay in
+      English behind the visible `common.contentNote` banner. The startup page is fully
+      translated and omits the banner.
+- [x] Add a language switcher with persistent choice and English fallback.
+- [x] Localize the CV: at minimum English and Russian PDFs; ideally all five. Five PDFs are in
+      `public/cv/`.
+- [x] Verify font coverage for Cyrillic and Bashkir glyphs, including `ә ө ү һ ҫ ҙ ҡ ң`.
+      Checked in 500 px and 1440 px screenshots of `/ba/` pages; Inter, Source Serif 4 and
+      JetBrains Mono cover the glyphs.
 - [ ] Native review of Russian, Serbian, German and Bashkir texts.
-- [ ] Extend the link checker and Lighthouse checks to every locale.
-- [ ] Update the sitemap to include all locales.
+- [x] Extend the link checker and Lighthouse checks to every locale. 76 pages checked; five
+      locale home pages audited at 100/100/100.
+- [x] Update the sitemap to include all locales, with `xhtml:link` alternates.
 
 Definition of done:
 
-- [ ] Five locales are live and reachable.
-- [ ] No missing translation keys; the build fails on a missing key.
-- [ ] `hreflang` is valid and reciprocal.
-- [ ] Every internal link stays inside the current locale.
-- [ ] Language choice persists across navigation and visits.
-- [ ] No layout breakage on long German or Serbian strings.
+- [ ] Five locales are live and reachable. Built and verified locally; deploy pending.
+- [x] No missing translation keys; the build fails on a missing key.
+- [x] `hreflang` is valid and reciprocal.
+- [x] Every internal link stays inside the current locale.
+- [x] Language choice persists across navigation and visits.
+- [x] No layout breakage on long German or Serbian strings.
 - [ ] Native speaker review completed for each locale.
 
 ---
@@ -291,21 +297,21 @@ Definition of done:
 
 ## Milestones
 
-| Milestone | Scope                  | Status                 |
-| --------- | ---------------------- | ---------------------- |
-| M1        | Scaffold deployed      | Done                   |
-| M2        | Home, About, CV live   | Done                   |
-| M3        | Work and Research live | Done                   |
-| M4        | Public launch, English | Pending owner sign-off |
-| M5        | Five languages live    | Not started            |
+| Milestone | Scope                  | Status                                  |
+| --------- | ---------------------- | --------------------------------------- |
+| M1        | Scaffold deployed      | Done                                    |
+| M2        | Home, About, CV live   | Done                                    |
+| M3        | Work and Research live | Done                                    |
+| M4        | Public launch, English | Pending owner sign-off                  |
+| M5        | Five languages live    | Built; deploy and native review pending |
 
 ## Immediate next actions
 
-1. Create the GitHub repository, push `main`, enable Pages.
-2. Close the nine open facts in `docs/FACTS.md`.
-3. Collect screenshots, then decide whether case studies need diagrams.
-4. Create ORCID and Google Scholar profiles, add them to the profiles block.
-5. Start Phase 7 translation work once the English copy is frozen.
+1. Push Phase 7, deploy, and verify every locale on GitHub Pages.
+2. Arrange native review of the Russian, Serbian, German and Bashkir copy.
+3. Close the nine open facts in `docs/FACTS.md`.
+4. Collect the remaining screenshots and decide whether case studies need diagrams.
+5. Create ORCID and Google Scholar profiles, add them to the profiles block.
 
 ## Dependency notes
 

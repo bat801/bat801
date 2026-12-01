@@ -2,18 +2,20 @@
 import type { CollectionEntry } from 'astro:content';
 import Tag from './Tag.astro';
 import ArtifactRow from './ArtifactRow.astro';
-import { en } from '../i18n/en';
-import { withBase } from '../lib/paths';
+import { getDictionary, type Locale } from '../i18n';
+import { localeHref } from '../lib/paths';
 
 interface Props {
   project: CollectionEntry<'projects'>;
   index?: number;
+  locale?: Locale;
 }
 
-const { project, index } = Astro.props;
+const { project, index, locale = 'en' } = Astro.props;
 const { data } = project;
+const t = getDictionary(locale);
 
-const statusLabel = en.status[data.status];
+const statusLabel = t.status[data.status];
 ---
 
 <article class="project-card">
@@ -22,7 +24,7 @@ const statusLabel = en.status[data.status];
     <span class="project-status">{statusLabel}</span>
   </div>
   <h3>
-    <a class="project-card-link" href={withBase(`/work/${project.id}/`)}>
+    <a class="project-card-link" href={localeHref(`/work/${project.id}/`, locale)}>
       {data.title}
     </a>
   </h3>
@@ -32,5 +34,5 @@ const statusLabel = en.status[data.status];
       <Tag label={domain} />
     ))}
   </div>
-  <ArtifactRow links={data.links} />
+  <ArtifactRow links={data.links} locale={locale} />
 </article>

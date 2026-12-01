@@ -11,15 +11,17 @@
 ## Stack
 
 - Astro + TypeScript (strict) + content collections (Markdown/YAML).
-- English UI in v1, i18n-ready: all UI strings in `src/i18n/en.ts`.
+- Five UI languages: English, Russian, Serbian, German, Bashkir. English at the root, the
+  others under `/<locale>/`; all UI strings live in `src/i18n/`.
 - Target URL `https://bat801.github.io/bat801/` (repo `bat801/bat801`), GitHub Pages via Actions.
   The `base` in `astro.config.mjs` must match the repository name; internal links use
   `withBase()` from `src/lib/paths.ts`.
 - The root `README.md` is the GitHub profile page. This document and `SITE.md` cover the site.
 
-## Mandatory later
+## Languages
 
-Five UI languages: English, Russian, Serbian, German, Bashkir.
+Five UI languages are implemented: English, Russian, Serbian, German, Bashkir. Native review
+of the non-English copy is still open.
 
 ## Docs
 

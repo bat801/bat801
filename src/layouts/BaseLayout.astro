@@ -4,10 +4,10 @@ import '@fontsource-variable/source-serif-4';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import { profile } from '../data/profile';
-import { en } from '../i18n/en';
+import { getDictionary, locales, type Locale } from '../i18n';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { withBase } from '../lib/paths';
+import { localeHref, pagePath, stripLocale, withBase } from '../lib/paths';
 
 interface Props {
   title: string;
@@ -15,15 +15,40 @@ interface Props {
   ogType?: 'website' | 'article' | 'profile';
   noindex?: boolean;
   canonicalPath?: string;
+  locale?: Locale;
+  contentNote?: boolean;
 }
 
-const { title, description, ogType = 'website', noindex = false, canonicalPath } = Astro.props;
+const {
+  title,
+  description,
+  ogType = 'website',
+  noindex = false,
+  canonicalPath,
+  locale = 'en',
+  contentNote = locale !== 'en',
+} = Astro.props;
+
+const t = getDictionary(locale);
 
 const site = Astro.site ?? new URL('https://bat801.github.io/');
-const canonical = new URL(canonicalPath ? withBase(canonicalPath) : Astro.url.pathname, site);
+const path = canonicalPath ?? stripLocale(pagePath(Astro.url.pathname), locale);
+const canonical = new URL(localeHref(path, locale), site);
 const ogImage = new URL(withBase('/og/og.png'), site);
 const siteRoot = new URL(withBase('/'), site).href;
-const ogLocale = 'en_US';
+
+const ogLocales: Record<Locale, string> = {
+  en: 'en_US',
+  ru: 'ru_RU',
+  sr: 'sr_RS',
+  de: 'de_DE',
+  ba: 'ba_RU',
+};
+
+const alternates = locales.map((code) => ({
+  code,
+  href: new URL(localeHref(path, code), site).href,
+}));
 
 const person = {
   '@context': 'https://schema.org',
@@ -44,7 +69,7 @@ const person = {
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang={locale} data-theme="light" data-base={import.meta.env.BASE_URL} data-locale={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -57,8 +82,17 @@ const person = {
     <meta name="author" content={profile.name} />
 
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
-    <link rel="alternate" hreflang="en" href={canonical.href} />
-    <link rel="alternate" hreflang="x-default" href={canonical.href} />
+    {!noindex &&
+      alternates.map((alternate) => (
+        <link rel="alternate" hreflang={alternate.code} href={alternate.href} />
+      ))}
+    {!noindex && (
+      <link
+        rel="alternate"
+        hreflang="x-default"
+        href={alternates.find((alternate) => alternate.code === 'en')?.href}
+      />
+    )}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={profile.name} />
@@ -69,8 +103,13 @@ const person = {
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={en.meta.ogAlt} />
-    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image:alt" content={t.meta.ogAlt} />
+    <meta property="og:locale" content={ogLocales[locale]} />
+    {locales
+      .filter((code) => code !== locale)
+      .map((code) => (
+        <meta property="og:locale:alternate" content={ogLocales[code]} />
+      ))}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -91,19 +130,39 @@ const person = {
           document.documentElement.dataset.theme = 'light';
         }
       })();
+
+      // Remember the language a visitor actually reads and honour it on the root URL.
+      (() => {
+        try {
+          const root = document.documentElement;
+          const current = root.dataset.locale || 'en';
+          if (current !== 'en') localStorage.setItem('locale', current);
+          const stored = localStorage.getItem('locale');
+          const base = (root.dataset.base || '/').replace(/\/+$/, '');
+          const here = location.pathname.replace(/\/+$/, '') || '/';
+          if (stored && stored !== 'en' && here === (base || '/')) {
+            location.replace(`${base}/${stored}/`);
+          }
+        } catch {}
+      })();
     </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
     <a class="skip-link" href="#main">
-      {en.a11y.skip}
+      {t.a11y.skip}
     </a>
-    <Header />
+    <Header locale={locale} switchPath={path} />
     <main id="main">
+      {contentNote && (
+        <div class="container">
+          <p class="content-note">{t.common.contentNote}</p>
+        </div>
+      )}
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} />
     <script is:inline>
       document.addEventListener('click', async (event) => {
         const button = event.target.closest('[data-copy]');
