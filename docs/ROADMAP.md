@@ -269,6 +269,9 @@ Tasks:
 - [x] Extend the link checker and Lighthouse checks to every locale. 76 pages checked; five
       locale home pages audited at 100/100/100.
 - [x] Update the sitemap to include all locales, with `xhtml:link` alternates.
+- [x] Localize the 404 page. It is one `404.html` with all five translations applied from the
+      URL prefix or the stored language choice, because GitHub Pages serves a single file for
+      every missing path.
 
 Definition of done:
 
@@ -312,8 +315,7 @@ Definition of done:
 2. Close the nine open facts in `docs/FACTS.md`.
 3. Collect the remaining screenshots and decide whether case studies need diagrams.
 4. Create ORCID and Google Scholar profiles, add them to the profiles block.
-5. Decide whether the 404 page needs localized variants; GitHub Pages serves the English one
-   for every locale today.
+5. Publish and announce the site once the owner signs off.
 
 ## Dependency notes
 

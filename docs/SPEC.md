@@ -217,7 +217,10 @@ Length target: 600–900 words. No README duplication; link to the repository.
 
 ### 5.9 404
 
-- Short message, links to Home and Work.
+- Short message, links to Home and Work in the detected locale, plus a language row.
+- GitHub Pages serves one `/404.html` for every missing path, so the file carries all five
+  translations and applies the right one from the URL prefix or the stored language choice;
+  no redirect, the response keeps its 404 status.
 
 ---
 
@@ -479,7 +482,8 @@ the prefix before resolving files in `dist/`.
 
 - [ ] Site builds from a clean clone with `npm ci && npm run build`.
 - [x] Deployed at `https://bat801.github.io/bat801/` with HTTPS.
-- [ ] All pages reachable; 404 page works on Pages.
+- [x] All pages reachable; 404 page works on Pages and localizes itself from the URL or the
+      stored language choice.
 - [ ] Lighthouse thresholds met on mobile and desktop.
 - [ ] Keyboard-only navigation completes every flow.
 - [ ] Print of `/cv/` produces a two-page A4 PDF without clipping.

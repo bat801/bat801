@@ -151,6 +151,12 @@ Every route except `/404.html` has a translated twin under `/<locale>/`, where `
 `ru`, `sr`, `de` or `ba`. The locale routes import the English page components as views and
 pass the active locale down, so there is a single implementation of each page.
 
+`/404.html` is a single catch-all: GitHub Pages answers every missing path, including
+`/ru/...`, with that one file. It ships all five translations and applies one before paint —
+switching `<html lang>`, title, description, heading, message and button labels — using the
+locale in the URL, or the visitor's stored choice when the URL has no prefix. A language row
+links to each locale's home page.
+
 ## Internationalization
 
 English is served at the root. Astro i18n is configured for `en`, `ru`, `sr`, `de` and `ba`
@@ -229,7 +235,7 @@ teal accent, hairline rules, numbered section headings and monospaced metadata.
 - Tokens, components and print rules live in a single `src/styles/global.css`.
 - Motion is minimal and respects `prefers-reduced-motion`.
 - No UI framework: the only JavaScript is a theme toggle, mobile menu, project and
-  publication filters, citation copy and the print button.
+  publication filters, citation copy, the print button and the 404 locale switch.
 
 ## SEO and metadata
 

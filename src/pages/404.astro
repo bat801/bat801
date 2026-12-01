@@ -1,27 +1,185 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { en } from '../i18n/en';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/source-serif-4';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { getDictionary, languages, locales, type Locale } from '../i18n';
 import { pageTitle } from '../lib/meta';
-import { withBase } from '../lib/paths';
+import { localeHref, withBase } from '../lib/paths';
+
+// GitHub Pages serves one 404.html for the whole site, including paths under /ru/ and the
+// other locales, so the page ships every translation and picks one before paint. The markup
+// and metadata start in English; the script below swaps them for the locale in the URL, or
+// for the visitor's stored choice, and corrects <html lang>.
+interface Messages {
+  title: string;
+  heading: string;
+  text: string;
+  back: string;
+  work: string;
+  language: string;
+  home: string;
+  workHref: string;
+}
+
+const messages = Object.fromEntries(
+  locales.map((locale) => {
+    const t = getDictionary(locale);
+    return [
+      locale,
+      {
+        title: pageTitle(t.notFound.title),
+        heading: t.notFound.title,
+        text: t.notFound.text,
+        back: t.notFound.back,
+        work: t.nav.work,
+        language: t.a11y.language,
+        home: localeHref('/', locale),
+        workHref: localeHref('/work/', locale),
+      } satisfies Messages,
+    ];
+  }),
+) as Record<Locale, Messages>;
+
+const fallback = messages.en;
+const site = Astro.site ?? new URL('https://bat801.github.io/');
+const data = {
+  base: import.meta.env.BASE_URL.replace(/\/+$/, ''),
+  locales,
+  messages,
+};
 ---
 
-<BaseLayout
-  title={pageTitle(en.notFound.title)}
-  description={en.notFound.text}
-  noindex
-  canonicalPath="/"
->
-  <div class="container not-found">
-    <p class="eyebrow">404</p>
-    <h1>{en.notFound.title}</h1>
-    <p>{en.notFound.text}</p>
-    <div class="hero-actions">
-      <a class="btn" href={withBase('/')}>
-        {en.notFound.back}
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{fallback.title}</title>
+    <meta name="description" content={fallback.text} />
+    <link rel="canonical" href={new URL(withBase('/'), site).href} />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)" />
+
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('theme');
+          const dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+
+    <script
+      type="application/json"
+      id="not-found-data"
+      set:html={JSON.stringify(data).replace(/</g, '\\u003c')}
+    />
+  </head>
+  <body>
+    <header class="container not-found-brand">
+      <a class="brand" data-nf="brand" href={fallback.home}>
+        <span class="brand-mark" aria-hidden="true">
+          {' '}
+          BN{' '}
+        </span>
+        <span class="brand-name">Batyr Nuriev</span>
       </a>
-      <a class="btn btn--ghost" href={withBase('/work/')}>
-        {en.nav.work}
-      </a>
-    </div>
-  </div>
-</BaseLayout>
+    </header>
+
+    <main id="main" class="container not-found">
+      <p class="eyebrow">404</p>
+      <h1 data-nf="title">{fallback.heading}</h1>
+      <p data-nf="text">{fallback.text}</p>
+      <div class="hero-actions">
+        <a class="btn" data-nf="home" href={fallback.home}>
+          {fallback.back}
+        </a>
+        <a class="btn btn--ghost" data-nf="work" href={fallback.workHref}>
+          {fallback.work}
+        </a>
+      </div>
+
+      <nav class="not-found-langs" aria-label={fallback.language}>
+        {locales.map((locale) => (
+          <a href={localeHref('/', locale)} hreflang={locale} lang={locale}>
+            {languages[locale]}
+          </a>
+        ))}
+      </nav>
+    </main>
+
+    <script is:inline>
+      (() => {
+        const node = document.getElementById('not-found-data');
+        if (!node) return;
+
+        let data;
+        try {
+          data = JSON.parse(node.textContent || '{}');
+        } catch {
+          return;
+        }
+
+        const base = typeof data.base === 'string' ? data.base : '';
+        const known = Array.isArray(data.locales) ? data.locales : [];
+        const messages = data.messages || {};
+
+        const path = location.pathname.startsWith(base)
+          ? location.pathname.slice(base.length)
+          : location.pathname;
+        const segment = path.split('/').filter(Boolean)[0];
+        let locale = known.includes(segment) ? segment : '';
+
+        if (!locale) {
+          try {
+            const stored = localStorage.getItem('locale');
+            if (stored && known.includes(stored)) locale = stored;
+          } catch {}
+        }
+
+        const t = messages[locale] || messages.en;
+        if (!t) return;
+        const code = messages[locale] ? locale : 'en';
+
+        document.documentElement.lang = code;
+        document.title = t.title;
+
+        const description = document.querySelector('meta[name="description"]');
+        if (description) description.setAttribute('content', t.text);
+
+        const setText = (key, value) => {
+          const element = document.querySelector(`[data-nf="${key}"]`);
+          if (element) element.textContent = value;
+        };
+
+        setText('title', t.heading);
+        setText('text', t.text);
+        setText('home', t.back);
+        setText('work', t.work);
+
+        const home = document.querySelector('[data-nf="home"]');
+        if (home) home.setAttribute('href', t.home);
+
+        const brand = document.querySelector('[data-nf="brand"]');
+        if (brand) brand.setAttribute('href', t.home);
+
+        const work = document.querySelector('[data-nf="work"]');
+        if (work) work.setAttribute('href', t.workHref);
+
+        const languageNav = document.querySelector('.not-found-langs');
+        if (languageNav) languageNav.setAttribute('aria-label', t.language);
+      })();
+    </script>
+  </body>
+</html>

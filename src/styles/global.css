@@ -1451,6 +1451,10 @@ details.abstract p {
   text-align: center;
 }
 
+.not-found-brand {
+  padding-top: 20px;
+}
+
 .not-found h1 {
   margin: 0 0 12px;
   font-family: var(--font-display);
@@ -1462,6 +1466,29 @@ details.abstract p {
   margin: 0 auto 24px;
   max-width: 48ch;
   color: var(--muted);
+}
+
+.not-found .hero-actions {
+  justify-content: center;
+}
+
+.not-found-langs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  margin-top: 44px;
+  font-size: 13px;
+}
+
+.not-found-langs a {
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.not-found-langs a:hover,
+.not-found-langs a:focus-visible {
+  color: var(--accent);
 }
 
 /* Filters */
